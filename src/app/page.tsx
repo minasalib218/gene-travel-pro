@@ -1,3 +1,4 @@
+import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import { prisma } from "@/lib/db/client";
 import HomeHeroClient, { type HomeSlide } from "@/components/home/HomeHeroClient";
 import { getDestinationSectionLabel, parseDestinationRecord, type DestinationTripStyleValue } from "@/lib/content/destinations";
@@ -61,12 +62,7 @@ export default async function HomePage() {
   try {
     const [plans, destinations, offers, events] = await Promise.all([
       withDatabaseFallback(
-        () =>
-          prisma.readyPlan.findMany({
-            where: { status: "PUBLISHED", showOnHome: true },
-            orderBy: { updatedAt: "desc" },
-            take: 6,
-          }),
+        () => getPublishedPlanCards("home"),
         [],
       ),
       withExistingTable(

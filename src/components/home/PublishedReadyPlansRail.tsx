@@ -1,17 +1,12 @@
+import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import Link from "next/link";
 import Image from "next/image";
-import { prisma } from "@/lib/prisma";
 import { withDatabaseFallback } from "@/lib/prisma-safe";
 import ReadyPlanFavoriteButton from "@/components/ready-plan/ReadyPlanFavoriteButton";
 
 export async function PublishedReadyPlansRail() {
   const plans = await withDatabaseFallback(
-    () =>
-      prisma.readyPlan.findMany({
-        where: { status: "PUBLISHED", showOnHome: true },
-        orderBy: { updatedAt: "desc" },
-        take: 6,
-      }),
+    () => getPublishedPlanCards("home"),
     [],
   );
 
@@ -31,7 +26,7 @@ export async function PublishedReadyPlansRail() {
 
       <div className="scrollbar-hide -mx-4 mt-8 flex snap-x snap-mandatory gap-4 overflow-x-auto px-4 pb-2 md:mx-0 md:grid md:snap-none md:grid-cols-2 md:gap-6 md:overflow-visible md:px-0 md:pb-0 xl:grid-cols-3">
         {plans.map((plan) => (
-          <Link key={plan.id} href={`/ready-plans/${plan.slug}`} className="min-w-[82vw] max-w-[320px] snap-start overflow-hidden rounded-[22px] border border-white/10 bg-white/[0.04] transition hover:-translate-y-1 hover:bg-white/[0.07] sm:rounded-[28px] md:min-w-0 md:max-w-none">
+          <Link prefetch={false} key={plan.id} href={`/ready-plans/${plan.slug}`} className="min-w-[82vw] max-w-[320px] snap-start overflow-hidden rounded-[22px] border border-white/10 bg-white/[0.04] transition hover:-translate-y-1 hover:bg-white/[0.07] sm:rounded-[28px] md:min-w-0 md:max-w-none">
             <div className="relative h-48 w-full sm:h-64">
               {plan.heroImage ? (
                 <Image
@@ -39,7 +34,7 @@ export async function PublishedReadyPlansRail() {
                   alt={plan.title}
                   fill
                   sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-                  quality={82}
+                  quality={75}
                   className="object-cover"
                 />
               ) : (

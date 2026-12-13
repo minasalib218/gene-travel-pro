@@ -411,7 +411,7 @@ export default function HomeHeroClient({
               fill
               priority
               sizes="100vw"
-              quality={76}
+              quality={75}
               className="object-cover transition-all duration-700"
             />
             <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(58,74,84,0.88)_0%,rgba(71,87,96,0.55)_38%,rgba(45,53,59,0.55)_100%)]" />
@@ -503,7 +503,7 @@ export default function HomeHeroClient({
                   {filteredSearchCards.map((card) => (
                     <Link
                       key={`${card.href}-${card.title}`}
-                      href={card.href}
+                      prefetch={false} href={card.href}
                       className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 transition hover:bg-white/10"
                     >
                       <div className="text-sm font-semibold text-white">{card.title}</div>
@@ -540,7 +540,7 @@ export default function HomeHeroClient({
                     +
                   </button>
                   <Link
-                    href={activeSlide.href}
+                    prefetch={false} href={activeSlide.href}
                     className="rounded-full border border-white/40 px-[18px] py-2.5 text-[11px] uppercase tracking-[0.08em] text-white transition hover:bg-white/10 md:px-5 md:py-2 md:text-[10px] md:tracking-[0.2em]"
                   >
                     {t("home.hero.discover","Discover Location")}
@@ -557,7 +557,7 @@ export default function HomeHeroClient({
                   {visibleCards.map((card, index) => (
                     <Link
                       key={`${card.title}-${index}`}
-                      href={card.href}
+                      prefetch={false} href={card.href}
                       onClick={() =>
                         trackSelectItem("ready_plan_clicked", card.title, {
                           title: card.title,
@@ -1154,7 +1154,7 @@ function HomeFavoriteButton({ item }: { item: HomeFavoriteTarget }) {
 function DestinationCard({ card }: { card: DestinationFeatureCard }) {
   return (
     <Link
-      href={card.href}
+      prefetch={false} href={card.href}
       onClick={() =>
         trackSelectItem("destination_clicked", card.title, {
           title: card.title,
@@ -1164,7 +1164,7 @@ function DestinationCard({ card }: { card: DestinationFeatureCard }) {
       }
       className="group relative block h-[198px] w-[64vw] min-w-[64vw] max-w-[236px] snap-start overflow-hidden rounded-[18px] bg-[#1d2328] shadow-[0_18px_38px_rgba(38,30,22,0.14)] transition duration-300 active:scale-[1.02] hover:-translate-y-1.5 hover:shadow-[0_26px_54px_rgba(38,30,22,0.22)] md:h-[280px] md:w-[220px] md:min-w-[220px] md:max-w-none md:rounded-[24px] lg:h-[350px] lg:w-auto lg:min-w-0 lg:rounded-[28px] xl:h-[380px]"
     >
-      <Image src={card.image} alt={card.title} fill sizes="(max-width: 768px) 64vw, (max-width: 1024px) 220px, 25vw" quality={74} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
+      <Image src={card.image} alt={card.title} fill sizes="(max-width: 768px) 64vw, (max-width: 1024px) 220px, 25vw" quality={75} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,14,0.02)_5%,rgba(9,10,12,0.88)_100%)]" />
       <HomeFavoriteButton item={{ kind: "destination", id: card.id, title: card.title, subtitle: card.country, image: card.image, href: card.href }} />
       <div className="absolute left-3 right-16 top-3 flex min-w-0 flex-nowrap gap-1.5 overflow-hidden md:left-4 md:right-[4.75rem] md:top-4 md:gap-2">
@@ -1196,7 +1196,7 @@ function DestinationCard({ card }: { card: DestinationFeatureCard }) {
 function OfferCard({ card }: { card: OfferFeatureCard }) {
   return (
     <Link
-      href={card.href}
+      prefetch={false} href={card.href}
       onClick={() =>
         trackSelectItem("offer_clicked", card.title, {
           title: card.title,
@@ -1208,7 +1208,7 @@ function OfferCard({ card }: { card: OfferFeatureCard }) {
       }
       className="group relative block h-[220px] w-[64vw] min-w-[64vw] max-w-[236px] snap-start overflow-hidden rounded-[18px] bg-[#1b2025] shadow-[0_18px_40px_rgba(38,30,22,0.16)] transition duration-300 active:scale-[1.02] hover:-translate-y-1.5 hover:shadow-[0_28px_58px_rgba(38,30,22,0.24)] md:h-[290px] md:w-[250px] md:min-w-[250px] md:max-w-none md:rounded-[24px] lg:h-[340px] lg:w-auto lg:min-w-0 lg:rounded-[30px] xl:h-[360px]"
     >
-      <Image src={card.image} alt={card.title} fill sizes="(max-width: 768px) 64vw, (max-width: 1024px) 250px, 33vw" quality={74} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
+      <Image src={card.image} alt={card.title} fill sizes="(max-width: 768px) 64vw, (max-width: 1024px) 250px, 33vw" quality={75} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,10,12,0.02)_0%,rgba(7,10,12,0.84)_100%)]" />
       <HomeFavoriteButton item={{ kind: "offer", id: card.id, title: card.title, subtitle: card.location, image: card.image, href: card.href }} />
       <div className="absolute left-3 right-16 top-3 truncate rounded-full bg-[#ff8d1b] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_8px_24px_rgba(255,122,0,0.28)] md:left-4 md:right-[4.75rem] md:top-4 md:px-3 md:text-[10px] md:tracking-[0.16em]">
@@ -1244,7 +1244,7 @@ function OfferCard({ card }: { card: OfferFeatureCard }) {
 function EventCard({ card }: { card: EventFeatureCard }) {
   return (
     <Link
-      href={card.href}
+      prefetch={false} href={card.href}
       onClick={() =>
         trackSelectItem("event_clicked", card.title, {
           title: card.title,
@@ -1254,7 +1254,7 @@ function EventCard({ card }: { card: EventFeatureCard }) {
       }
       className="group relative block h-[198px] w-[64vw] min-w-[64vw] max-w-[236px] snap-start overflow-hidden rounded-[18px] bg-[#171b20] shadow-[0_16px_36px_rgba(38,30,22,0.14)] transition duration-300 active:scale-[1.02] hover:-translate-y-1.5 hover:shadow-[0_24px_48px_rgba(38,30,22,0.22)] md:h-[272px] md:w-[210px] md:min-w-[210px] md:max-w-none md:rounded-[24px] lg:h-[320px] lg:w-auto lg:min-w-0 lg:rounded-[28px] xl:h-[340px]"
     >
-      <Image src={card.image} alt={card.title} fill sizes="(max-width: 768px) 64vw, (max-width: 1024px) 210px, 25vw" quality={74} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
+      <Image src={card.image} alt={card.title} fill sizes="(max-width: 768px) 64vw, (max-width: 1024px) 210px, 25vw" quality={75} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,10,12,0.03)_0%,rgba(8,10,12,0.9)_100%)]" />
       <HomeFavoriteButton item={{ kind: "event", id: card.id, title: card.title, subtitle: card.location, image: card.image, href: card.href }} />
       <div className="absolute left-3 right-16 top-3 flex h-5 min-w-0 items-center truncate rounded-full bg-[#ff8d1b] px-2 py-1 text-[8px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_8px_24px_rgba(255,122,0,0.24)] md:left-4 md:right-[4.75rem] md:top-4 md:h-[22px] md:text-[10px] md:tracking-[0.16em]">
