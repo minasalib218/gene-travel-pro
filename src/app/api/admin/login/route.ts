@@ -19,6 +19,15 @@ export async function POST(req: Request) {
       password,
     });
 
+    // The provider can reject the project before it evaluates credentials.
+    if (error?.status === 402 || error?.message?.includes("exceed_egress_quota")) {
+      console.error("AUTH_SERVICE_UNAVAILABLE", error.status);
+      return NextResponse.json(
+        { ok: false, code: "AUTH_UNAVAILABLE", error: "Sign-in is temporarily unavailable. Please try again later." },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
     if (error || !data?.user) {
       console.error("ADMIN_LOGIN_INVALID_CREDENTIALS", error?.message ?? "Missing user");
       return NextResponse.json({ ok: false, code: "INVALID_CREDENTIALS" }, { status: 401 });
