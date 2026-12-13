@@ -148,7 +148,7 @@ function Img({
       width={1600}
       height={1000}
       sizes={eager ? "100vw" : "(max-width: 768px) 100vw, (max-width: 1280px) 55vw, 720px"}
-      quality={82}
+      quality={75}
       className={className}
       priority={eager}
       loading={eager ? "eager" : "lazy"}

@@ -35,7 +35,7 @@ const nextConfig = {
     ];
   },
   images: {
-    formats: ["image/avif", "image/webp"],
+    formats: ["image/webp"],
     minimumCacheTTL: 60 * 60 * 24 * 30,
     deviceSizes: [360, 414, 640, 768, 1024, 1280, 1536, 1920, 2400],
     imageSizes: [64, 96, 128, 160, 256, 384],

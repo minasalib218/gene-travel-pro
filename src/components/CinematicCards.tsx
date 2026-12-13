@@ -26,7 +26,7 @@ export function CinematicCard({
             width={900}
             height={560}
             sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 33vw"
-            quality={82}
+            quality={75}
             className="h-full w-full object-cover transition duration-500 group-hover:scale-[1.03]"
           />
         ) : (
@@ -47,6 +47,6 @@ export function CinematicCard({
     </div>
   );
 
-  if (href) return <Link href={href}>{content}</Link>;
+  if (href) return <Link href={href} prefetch={href.startsWith("/ready-plans/") ? false : undefined}>{content}</Link>;
   return content;
 }

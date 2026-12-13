@@ -1,3 +1,4 @@
+import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import Navbar from "@/components/Navbar";
 import LocalizedText from "@/components/i18n/LocalizedText";
 import { CinematicCard } from "@/components/CinematicCards";
@@ -17,17 +18,13 @@ export const metadata = buildSeoMetadata({
 });
 
 export default async function ReadyPlansPage() {
-  let plans: Awaited<ReturnType<typeof prisma.readyPlan.findMany>> = [];
+  let plans: Awaited<ReturnType<typeof getPublishedPlanCards>> = [];
   let dbError: string | null = null;
   let favoritePlanIds = new Set<string>();
 
   try {
     plans = await withDatabaseFallback(
-      () =>
-        prisma.readyPlan.findMany({
-          where: { status: "PUBLISHED" },
-          orderBy: { updatedAt: "desc" },
-        }),
+      () => getPublishedPlanCards("library"),
       [],
     );
   } catch (error: any) {

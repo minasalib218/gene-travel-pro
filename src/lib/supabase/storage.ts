@@ -6,7 +6,8 @@ import {
   imageUploadConstraintsLabel,
 } from "@/lib/content/shared";
 
-const PUBLIC_CACHE = "3600";
+// Public uploads use unique UUID paths and are never overwritten.
+const PUBLIC_CACHE = "31536000";
 const bucketEnsureCache = new Map<string, Promise<string>>();
 
 export async function ensureBucket(bucket: string) {

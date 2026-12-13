@@ -8,7 +8,7 @@ import { getReadyPlanBookableItems } from "@/lib/ready-plan-booking";
 import { tableExists } from "@/lib/prisma-safe";
 import { buildSeoMetadata, jsonLdScript, readyPlanDescription, SITE_URL } from "@/lib/seo";
 
-export const revalidate = 60;
+export const revalidate = 900;
 export const dynamic = "force-static";
 
 const getPublishedReadyPlan = unstable_cache(
@@ -88,7 +88,7 @@ const getPublishedReadyPlan = unstable_cache(
   },
   ["published-ready-plan-detail-v2"],
   {
-    revalidate: 60,
+    revalidate: 900,
     tags: ["published-ready-plans"],
   },
 );
