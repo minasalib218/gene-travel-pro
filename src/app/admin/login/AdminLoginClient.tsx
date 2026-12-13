@@ -25,7 +25,7 @@ export default function AdminLoginClient() {
     setLoading(false);
 
     if (!res.ok || !json?.ok) {
-      setError(json?.code || "LOGIN_FAILED");
+      setError(json?.error || json?.code || "LOGIN_FAILED");
       return;
     }
 

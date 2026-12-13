@@ -57,6 +57,15 @@ export async function POST(req: Request) {
     );
 
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+    // The provider can reject the project before it evaluates credentials.
+    if (error?.status === 402 || error?.message?.includes("exceed_egress_quota")) {
+      console.error("AUTH_SERVICE_UNAVAILABLE", error.status);
+      return NextResponse.json(
+        { ok: false, code: "AUTH_UNAVAILABLE", error: "Sign-in is temporarily unavailable. Please try again later." },
+        { status: 503, headers: { "Cache-Control": "no-store" } },
+      );
+    }
+
     if (error || !data.user) {
       return NextResponse.json(
         { ok: false, error: "Invalid email or password." },
