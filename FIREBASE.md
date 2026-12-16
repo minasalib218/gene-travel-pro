@@ -19,7 +19,7 @@ Use an authorized Google account in a trusted terminal at the repository root.
     npx -y firebase-tools@latest firestore:databases:list --project gene-48cbd
     node scripts/firebase-web.mjs
 
-The script reuses or registers Gene Travel Web. Copy the two public settings in .env.firebase.local to .env.local and the Vercel preview environment. Restart Next.js. Never put a service account key in the web app.
+The script reads the registered web app 1:329911985396:web:e857c3f305acdc88ec2aa1 without creating another app. Copy the two public settings in .env.firebase.local to .env.local and the Vercel preview environment. Restart Next.js. Never put a service account key in the web app.
 
 Review existing providers before enabling Email/Password in Firebase Authentication. For a new Auth configuration use
 
