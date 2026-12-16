@@ -1,0 +1,34 @@
+// travelPreferences/{uid} stores only a three-letter currency and server updatedAt.
+// The document ID is the Firebase Auth owner. No nested collections are public.
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function isVerifiedOwner(uid) {
+      return request.auth != null
+        && request.auth.uid == uid
+        && request.auth.token.email_verified == true
+        && request.auth.token.firebase.sign_in_provider == 'password';
+    }
+
+    function isValidPreference(data) {
+      return data.keys().hasAll(['currency', 'updatedAt'])
+        && data.keys().hasOnly(['currency', 'updatedAt'])
+        && data.currency is string
+        && data.currency.size() == 3
+        && data.currency in ['USD', 'EUR', 'GBP']
+        && data.updatedAt is timestamp
+        && data.updatedAt == request.time;
+    }
+
+    match /travelPreferences/{uid} {
+      allow get: if isVerifiedOwner(uid);
+      allow create, update: if isVerifiedOwner(uid)
+        && isValidPreference(request.resource.data);
+    }
+
+    // Lists, deletes, subcollections and all other paths are denied by default.
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

@@ -1,10 +1,12 @@
+import { adminCookie } from "@/lib/admin/adminSession";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/env";
 
 export async function POST(req: Request) {
   const base = new URL(req.url);
-  const res = NextResponse.redirect(new URL("/admin/login", base));
+  const res = NextResponse.redirect(new URL("/admin/login", base), 303);
+  res.cookies.set(adminCookie, "", {httpOnly:true,secure:true,sameSite:"strict",path:"/",maxAge:0});
 
   const cookieHeader = req.headers.get("cookie") ?? "";
   const supabaseUrl = getSupabaseUrl();

@@ -1,3 +1,4 @@
+import { firebaseAdminId } from "@/lib/admin/firebaseAdmin";
 import { createRouteClient } from "@/lib/supabase/server";
 import { getSupabaseAdminProfile, isAdminRole } from "@/lib/admin/getAdminProfile";
 
@@ -21,6 +22,7 @@ export async function getVerifiedAdmin() {
 }
 
 export async function isVerifiedAdmin() {
+  if (await firebaseAdminId().catch(() => null)) return true;
   const admin = await getVerifiedAdmin();
   return admin.ok;
 }

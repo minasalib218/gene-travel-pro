@@ -1,3 +1,4 @@
+import { adminCookie, readAdminSession } from "@/lib/admin/adminSession";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/env";
@@ -70,6 +71,10 @@ export async function middleware(req: NextRequest) {
 
   if (!isAdminRoute && !needsUserAuth && !isSignInRoute) return res;
 
+  if (isAdminRoute) {
+    if (pathname === "/admin/login") return res;
+    if (await readAdminSession(req.cookies.get(adminCookie)?.value)) return res;
+  }
   const auth = await getAuthState(req, res, isAdminRoute);
 
   if (isSignInRoute && auth.user) {
