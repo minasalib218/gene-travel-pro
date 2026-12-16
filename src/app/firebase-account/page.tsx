@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { getApps, initializeApp } from "firebase/app";
-import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged,
+import { createUserWithEmailAndPassword, getAuth, onAuthStateChanged, sendPasswordResetEmail,
   sendEmailVerification, signInWithEmailAndPassword, signOut, type User } from "firebase/auth";
 import { doc, getDoc, getFirestore, serverTimestamp, setDoc } from "firebase/firestore";
 
@@ -16,8 +16,26 @@ function services() {
   return { auth: getAuth(app), db: getFirestore(app) };
 }
 
+function explain(error: unknown) {
+  const code = (error as {code?: string})?.code;
+  switch (code) {
+    case "auth/email-already-in-use": return "This email is already registered. Sign in or reset your password.";
+    case "auth/invalid-email": return "Enter a valid email address.";
+    case "auth/weak-password":
+    case "auth/password-does-not-meet-requirements": return "Use a password with at least 6 characters.";
+    case "auth/invalid-credential":
+    case "auth/user-not-found":
+    case "auth/wrong-password": return "Email or password didn’t match. Create a Firebase account if you only used the original site.";
+    case "auth/too-many-requests": return "Too many attempts. Wait before trying again.";
+    case "auth/network-request-failed": return "Couldn’t reach Firebase. Check your connection and try again.";
+    case "permission-denied": return "Firestore denied access to preferences. Your sign-in worked.";
+    default: return code && /^auth\/[a-z-]+$/.test(code) ? "Firebase returned " + code : "Please try again later.";
+  }
+}
+
 export default function FirebaseAccount() {
   const [user, setUser] = useState<User | null>();
+  const [mode, setMode] = useState<"login" | "signup" | "reset">("login");
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [currency, setCurrency] = useState("");
@@ -44,7 +62,7 @@ export default function FirebaseAccount() {
     setBusy(true);
     setMessage("");
     try { await action(); }
-    catch { setMessage("Could not complete this request. Check your details and try again."); }
+    catch (error) { setMessage(explain(error)); }
     finally { setBusy(false); }
   }
 
@@ -56,23 +74,40 @@ export default function FirebaseAccount() {
       <form onSubmit={event => {
         event.preventDefault();
         const form = new FormData(event.currentTarget);
-        const signup = (event.nativeEvent as SubmitEvent).submitter?.id === "register";
         const email = String(form.get("email")).trim();
         const password = String(form.get("password"));
         void run(async () => {
           const { auth } = services();
-          if (signup) {
+          if (mode === "reset") {
+            await sendPasswordResetEmail(auth, email);
+            setMessage("If there’s a Firebase account for this address, check your inbox for a reset link.");
+            setMode("login");
+          } else if (mode === "signup") {
             const result = await createUserWithEmailAndPassword(auth, email, password);
-            await sendEmailVerification(result.user);
+            try { await sendEmailVerification(result.user); }
+            catch (error) {
+              setMessage("Account created. Verification email failed. " + explain(error));
+              return;
+            }
             setMessage("Verification email sent.");
           } else await signInWithEmailAndPassword(auth, email, password);
         });
       }}>
         <fieldset disabled={busy} className="grid gap-4">
           <label>Email<input className="block w-full rounded border p-2" name="email" type="email" autoComplete="email" required /></label>
-          <label>Password<input className="block w-full rounded border p-2" name="password" type="password" required /></label>
-          <button className={button}>Sign in</button>
-          <button id="register" className="underline">Create account</button>
+          {mode !== "reset" && <label>Password
+            <input className="block w-full rounded border p-2" name="password" type="password"
+              minLength={mode === "signup" ? 6 : undefined}
+              autoComplete={mode === "signup" ? "new-password" : "current-password"} required />
+          </label>}
+          {mode === "signup" && <p>Use at least 6 characters. Your original site password won’t transfer automatically.</p>}
+          <button type="submit" className={button}>
+            {mode === "login" ? "Sign in" : mode === "signup" ? "Create account" : "Send reset email"}
+          </button>
+          {mode === "login" ? <>
+            <button type="button" className="underline" onClick={() => {setMode("signup"); setMessage("");}}>New here? Create an account</button>
+            <button type="button" className="underline" onClick={() => {setMode("reset"); setMessage("");}}>Forgot password?</button>
+          </> : <button type="button" className="underline" onClick={() => {setMode("login"); setMessage("");}}>Back to sign in</button>}
         </fieldset>
       </form> :
       <fieldset disabled={busy} className="grid gap-4">
