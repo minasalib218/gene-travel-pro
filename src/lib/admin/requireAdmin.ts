@@ -1,3 +1,4 @@
+import { firebaseAdminId } from "@/lib/admin/firebaseAdmin";
 import { createRouteClient } from "@/lib/supabase/server";
 import { UserRole } from "@prisma/client";
 import { getSupabaseAdminProfile, isAdminRole } from "@/lib/admin/getAdminProfile";
@@ -6,6 +7,8 @@ type AdminFail = { ok: false; code: string };
 type AdminOk = { ok: true; userId: string; role: UserRole; code?: never };
 
 export async function requireAdmin(): Promise<AdminFail | AdminOk> {
+  const id = await firebaseAdminId().catch(() => null);
+  if (id) return { ok: true, userId: id, role: UserRole.ADMIN };
   const supabase = createRouteClient();
   const { data, error } = await supabase.auth.getUser();
 

@@ -1,10 +1,10 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
+
 
 export default function AdminLoginClient() {
-  const router = useRouter();
+
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [loading, setLoading] = useState(false);
@@ -19,7 +19,8 @@ export default function AdminLoginClient() {
       method: "POST",
       headers: { "content-type": "application/json" },
       body: JSON.stringify({ email, password }),
-    });
+    }).catch(() => null);
+    if (!res) { setLoading(false); setError("Network unavailable. Try again."); return; }
 
     const json = await res.json().catch(() => null);
     setLoading(false);
@@ -29,7 +30,7 @@ export default function AdminLoginClient() {
       return;
     }
 
-    router.replace("/admin");
+    window.location.replace("/admin");
   }
 
   return (
@@ -74,7 +75,7 @@ export default function AdminLoginClient() {
               <div className="text-[11px] uppercase tracking-[0.28em] text-white/45">Admin Sign In</div>
               <h1 className="mt-3 text-3xl font-semibold">Open dashboard</h1>
               <p className="mt-2 text-sm leading-7 text-white/60">
-                Restricted access for Gene operations only.
+                Use your Firebase password and existing Gene Travel admin email.
               </p>
             </div>
             <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1 text-[11px] uppercase tracking-[0.22em] text-[#ffbf82]">
@@ -117,6 +118,7 @@ export default function AdminLoginClient() {
             >
               {loading ? "Logging in..." : "Open Admin Dashboard"}
             </button>
+            <a href="/firebase-account" className="block text-center text-sm underline">Reset password or verify email</a>
           </div>
         </form>
       </section>
