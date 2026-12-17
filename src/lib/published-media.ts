@@ -70,8 +70,15 @@ const mirrors: Record<string,string> = {
 const source = "https://igqsznadqigliqpxjtez.supabase.co/storage/v1/object/public/";
 const fallback = "/bg/home-hero-bottom-optimized.jpg";
 
+const unavailablePhotos = new Set([
+  "https://commons.wikimedia.org/wiki/Special:FilePath/BB%20Blue%20Waters%20Mactan%20beach%202.jpg?width=1280",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Limestone%20island%20in%20Bacuit%20Bay%2C%20El%20Nido%2C%20Palawan%2C%20Philippines.jpg?width=1440",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/My%20Khe%20Beach%2C%20Da%20Nang%2C%20Vietnam.jpg?width=1280",
+  "https://commons.wikimedia.org/wiki/Special:FilePath/Sanur%20Beach%20Bali%20Indonesia.jpg?width=1280"
+]);
+
 export function publicImage(url?: string | null, backup = fallback): string {
-  if (!url) return backup;
+  if (!url || unavailablePhotos.has(url)) return backup;
   if (!url.startsWith(source)) return url;
   const filename = url.split(/[?#]/)[0].split("/").pop() || "";
   return Object.prototype.hasOwnProperty.call(mirrors, filename) ? mirrors[filename] : backup;
@@ -84,7 +91,7 @@ export function publicItinerary<T>(content: T, cover: string): T {
     if (key === "publicHtml") return undefined; // unused editor snapshot with broken embedded images
     const backup = key === "imageUrl" && this?.type ? "" : cover;
     return typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
-      && value.startsWith(source) ? publicImage(value, backup) : value;
+      && (value.startsWith(source) || unavailablePhotos.has(value)) ? publicImage(value, backup) : value;
   }));
 }
 
