@@ -92,7 +92,9 @@ const english: Dictionary = {
   "signin.welcome": "Welcome back",
   "signin.title": "Continue your smart journey.",
   "signin.description":
-    "Sign in with the Gmail account you used for Gene, then jump back into your planner and recommendations.",
+    "Sign in with your email and password to return to your trips.",
+  "signin.reset": "Forgot password?",
+  "signin.legacy": "Used the original site? Register with the same email and verify it to reconnect your trips.",
   "signin.badge": "Sign In",
   "signin.access": "Access your account",
   "signin.newHere": "New here?",
@@ -113,7 +115,7 @@ const english: Dictionary = {
   "signup.titleBadge": "Create your account",
   "signup.title": "Your journey, crafted with precision.",
   "signup.description":
-    "Set up your Gene account with Gmail, keep your phone ready for future contact and booking flows, then continue to pricing.",
+    "Create your account, then open the verification link in your email before signing in.",
   "signup.tag.gmail": "Gmail access",
   "signup.tag.phone": "Global phone codes",
   "signup.tag.engine": "Cinematic trip engine",
@@ -236,7 +238,9 @@ const arabic: Dictionary = {
   "signin.welcome": "مرحباً بعودتك",
   "signin.title": "أكمل رحلتك الذكية.",
   "signin.description":
-    "سجّل الدخول بحساب Gmail الذي استخدمته في Gene ثم عد مباشرة إلى التخطيط والتوصيات.",
+    "سجّل الدخول ببريدك الإلكتروني وكلمة المرور للعودة إلى رحلاتك.",
+  "signin.reset": "نسيت كلمة المرور؟",
+  "signin.legacy": "استخدمت الموقع القديم؟ سجّل بنفس البريد الإلكتروني وأكّد ملكيته لاستعادة رحلاتك.",
   "signin.badge": "تسجيل الدخول",
   "signin.access": "الوصول إلى حسابك",
   "signin.newHere": "جديد هنا؟",
@@ -257,7 +261,7 @@ const arabic: Dictionary = {
   "signup.titleBadge": "أنشئ حسابك",
   "signup.title": "رحلتك مصممة بدقة.",
   "signup.description":
-    "أنشئ حساب Gene باستخدام Gmail، وأضف رقم هاتفك لتواصلات الحجز المستقبلية، ثم تابع إلى صفحة الأسعار.",
+    "أنشئ حسابك وافتح رابط التحقق في بريدك الإلكتروني قبل تسجيل الدخول.",
   "signup.tag.gmail": "دخول Gmail",
   "signup.tag.phone": "رموز اتصال عالمية",
   "signup.tag.engine": "محرك رحلات سينمائي",
@@ -377,7 +381,9 @@ const french: Dictionary = {
   "signin.welcome": "Bon retour",
   "signin.title": "Reprenez votre voyage intelligent.",
   "signin.description":
-    "Connectez-vous avec le compte Gmail utilisé pour Gene, puis reprenez votre planification.",
+    "Connectez-vous avec votre adresse e-mail et votre mot de passe pour retrouver vos voyages.",
+  "signin.reset": "Mot de passe oublié ?",
+  "signin.legacy": "Vous utilisiez l’ancien site ? Inscrivez-vous avec la même adresse e-mail et vérifiez-la pour retrouver vos voyages.",
   "signin.badge": "Connexion",
   "signin.access": "Accédez à votre compte",
   "signin.newHere": "Nouveau ici ?",
@@ -397,7 +403,7 @@ const french: Dictionary = {
   "signup.titleBadge": "Créer votre compte",
   "signup.title": "Votre voyage, conçu avec précision.",
   "signup.description":
-    "Créez votre compte Gene avec Gmail, ajoutez votre téléphone, puis continuez vers les tarifs.",
+    "Créez votre compte puis ouvrez le lien de vérification reçu par e-mail avant de vous connecter.",
   "signup.tag.gmail": "Accès Gmail",
   "signup.tag.phone": "Indicatifs mondiaux",
   "signup.tag.engine": "Moteur de voyage cinématographique",
@@ -514,7 +520,9 @@ const spanish: Dictionary = {
   "signin.welcome": "Bienvenido de nuevo",
   "signin.title": "Continúa tu viaje inteligente.",
   "signin.description":
-    "Inicia sesión con la cuenta Gmail que usaste en Gene y vuelve directo a tu planificador.",
+    "Inicia sesión con tu correo electrónico y contraseña para volver a tus viajes.",
+  "signin.reset": "¿Olvidaste tu contraseña?",
+  "signin.legacy": "¿Usabas el sitio anterior? Regístrate con el mismo correo y verifícalo para recuperar tus viajes.",
   "signin.badge": "Iniciar sesión",
   "signin.access": "Accede a tu cuenta",
   "signin.newHere": "¿Nuevo aquí?",
@@ -534,7 +542,7 @@ const spanish: Dictionary = {
   "signup.titleBadge": "Crea tu cuenta",
   "signup.title": "Tu viaje, creado con precisión.",
   "signup.description":
-    "Crea tu cuenta Gene con Gmail, añade tu teléfono y continúa a la página de precios.",
+    "Crea tu cuenta y abre el enlace de verificación de tu correo antes de iniciar sesión.",
   "signup.tag.gmail": "Acceso Gmail",
   "signup.tag.phone": "Códigos globales",
   "signup.tag.engine": "Motor de viaje cinematográfico",
