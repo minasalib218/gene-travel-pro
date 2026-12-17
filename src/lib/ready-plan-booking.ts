@@ -1,48 +1,53 @@
-import type { ReadyPlanContent } from "@/lib/ready-plan-content";
+import type { ReadyPlanContent, ReadyPlanSuggestion } from "./ready-plan-content";
 
-export type ReadyPlanBookableItems = {
-  ids: string[];
-  recordIdsByContentId: Record<string, string>;
-};
+type RecordItem = { id: string; title: string; type: string; affiliateUrl?: string | null };
+type StoredDay = { dayNumber: number; itemRecords?: RecordItem[] };
 
-function hasText(value: unknown): value is string {
-  return typeof value === "string" && value.trim().length > 0;
+export function bookingUrl(value?: string | null) {
+  if (!value || !/^https:\/\/[^\s|]+$/i.test(value.trim())) return undefined;
+  try {
+    const url = new URL(value);
+    if (
+      url.username ||
+      url.password ||
+      url.hostname === "localhost" ||
+      url.hostname.endsWith(".localhost") ||
+      /^(127\.|0\.|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.|\[)/.test(url.hostname)
+    )
+      return undefined;
+    return value.trim();
+  } catch {
+    return undefined;
+  }
 }
 
-export function getReadyPlanBookableItems(
-  content: ReadyPlanContent,
-  dayRecords?: any[] | null,
-): ReadyPlanBookableItems {
-  const ids = new Set<string>();
-  const recordIdsByContentId: Record<string, string> = {};
+// Older Studio versions saved the Affiliate Link input in duration.
+export function suggestionLink(item: ReadyPlanSuggestion) {
+  return bookingUrl(item.affiliateUrl ?? item.duration);
+}
 
-  content.days.forEach((day) => {
-    day.timelineItems.forEach((item) => {
-      if ((item as any).showButton !== false && hasText(item.deeplink)) {
-        ids.add(item.id);
-      }
-    });
-  });
-
-  if (Array.isArray(dayRecords)) {
-    dayRecords.forEach((dayRecord, dayIndex) => {
-      const contentDay = content.days[dayIndex];
-      const itemRecords = Array.isArray(dayRecord?.itemRecords) ? dayRecord.itemRecords : [];
-
-      itemRecords.forEach((itemRecord: any, itemIndex: number) => {
-        const contentItem = contentDay?.timelineItems?.[itemIndex];
-        if (!contentItem || !hasText(itemRecord?.affiliateUrl)) return;
-
-        ids.add(contentItem.id);
-        if (hasText(itemRecord?.id)) {
-          recordIdsByContentId[contentItem.id] = itemRecord.id;
-        }
-      });
-    });
+export function getReadyPlanBookableItems(content: ReadyPlanContent, records?: StoredDay[] | null) {
+  const ids: string[] = [];
+  const recordIdsByContentId: Record<string, string> = Object.create(null);
+  for (const day of content.days) {
+    const rows = records?.find((d) => d.dayNumber === day.dayNumber)?.itemRecords ?? [];
+    function add(key: string, type: string, title: string, url?: string) {
+      // Never use array position to associate a link after an editor reorders a day.
+      const matches = rows.filter(
+        (row) => row.type === type && row.title.trim() === title.trim() && bookingUrl(row.affiliateUrl),
+      );
+      const match = matches.length === 1 ? matches[0] : undefined;
+      if (!url && !match) return;
+      if (match && (!url || url === match.affiliateUrl)) recordIdsByContentId[key] = match.id;
+      ids.push(key);
+    }
+    for (const item of day.timelineItems) {
+      if (item.showButton !== false) add(item.id, item.type, item.title, bookingUrl(item.deeplink));
+    }
+    for (const s of day.suggestions) {
+      if (s.affiliateUrl !== undefined && !suggestionLink(s)) continue;
+      add("suggestion/" + s.id, "suggestion", s.title, suggestionLink(s));
+    }
   }
-
-  return {
-    ids: Array.from(ids),
-    recordIdsByContentId,
-  };
+  return { ids, recordIdsByContentId: { ...recordIdsByContentId } };
 }

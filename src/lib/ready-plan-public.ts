@@ -59,7 +59,8 @@ export function sanitizeReadyPlanContentForPublic(content: ReadyPlanContent): Re
         matchReason: publicText(suggestion.matchReason, ""),
         matchScore: publicText(suggestion.matchScore, "Recommended"),
         price: publicPrice(suggestion.price),
-        duration: publicText(suggestion.duration, ""),
+        affiliateUrl: undefined,
+        duration: /https?:/i.test(suggestion.duration || "") ? "" : publicText(suggestion.duration, ""),
         ctaText: publicText(suggestion.ctaText, BOOK_NOW_LABEL),
       })),
       summary: {

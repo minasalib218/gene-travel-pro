@@ -1,3 +1,4 @@
+import { suggestionLink } from "@/lib/ready-plan-booking";
 import { NextRequest, NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { createRouteClient } from "@/lib/supabase/server";
@@ -181,7 +182,8 @@ export async function GET(req: NextRequest) {
     }
 
     if (readyPlanItemId) {
-      const [readyPlanId, contentItemId] = readyPlanItemId.split(":");
+      const [readyPlanId, ...parts] = readyPlanItemId.split(":");
+      const contentItemId=parts.join(":");
       if (!readyPlanId || !contentItemId) {
         return bookingUnavailable(req, resolveOnly, 400);
       }
@@ -317,9 +319,13 @@ export async function GET(req: NextRequest) {
         contentJson: (plan as any).contentJson,
       });
 
-      const item = content.days.flatMap((day) => day.timelineItems).find((entry) => entry.id === contentItemId);
+      const suggestion = contentItemId.startsWith("suggestion/")
+        ? content.days.flatMap(day=>day.suggestions).find(s=>"suggestion/"+s.id===contentItemId) : undefined;
+      const item = suggestion
+        ? {type:"suggestion",title:suggestion.title,deeplink:suggestionLink(suggestion)}
+        : content.days.flatMap(day=>day.timelineItems).find(entry=>entry.id===contentItemId && entry.showButton !== false);
       const destinationUrl = getSafeStoredAffiliateUrl(item?.deeplink);
-      if (!destinationUrl) {
+      if (!item || !destinationUrl) {
         return NextResponse.json({ ok: false, message: "Booking link is not available yet. Please try another option." }, { status: 404 });
       }
 

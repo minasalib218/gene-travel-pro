@@ -18,6 +18,7 @@ export type ReadyPlanTimelineItem = {
   showButton?: boolean;
   price?: string;
   people?: string;
+  stayNights?: number;
 };
 
 export type ReadyPlanSuggestion = {
@@ -30,6 +31,8 @@ export type ReadyPlanSuggestion = {
   price?: string;
   duration?: string;
   ctaText?: string;
+  affiliateUrl?: string;
+  replaceItemId?: string;
 };
 
 export type ReadyPlanNote = {
@@ -347,6 +350,7 @@ export function normalizeReadyPlanContent(
             showButton: entry.showButton === false ? false : asString(entry.buttonLabel, BOOK_NOW_LABEL) !== "",
             price: asString(entry.price),
             people: asString(entry.people),
+            stayNights: Number.isSafeInteger(entry.stayNights) && Number(entry.stayNights)>0 ? Number(entry.stayNights) : undefined,
           };
         }),
         suggestions: suggestions.map((row, suggestionIndex) => {
@@ -360,6 +364,8 @@ export function normalizeReadyPlanContent(
             matchScore: asString(entry.matchScore, "Highly Recommended"),
             price: asString(entry.price),
             duration: asString(entry.duration),
+            affiliateUrl: typeof entry.affiliateUrl==="string" ? entry.affiliateUrl : undefined,
+            replaceItemId: asString(entry.replaceItemId),
             ctaText: BOOK_NOW_LABEL,
           };
         }),

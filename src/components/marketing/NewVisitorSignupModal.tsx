@@ -27,6 +27,7 @@ const features = [
 ];
 
 function isEligiblePath(pathname: string) {
+  if (pathname.startsWith("/ready-plans/")) return false;
   return !BLOCKED_PREFIXES.some((prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`));
 }
 

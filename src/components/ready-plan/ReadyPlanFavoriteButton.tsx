@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, useTransition } from "react";
-import { Heart } from "lucide-react";
+import { Bookmark } from "lucide-react";
 
 type Props = {
   readyPlanId: string;
@@ -100,11 +100,11 @@ export default function ReadyPlanFavoriteButton({
       disabled={isPending}
       aria-label={saved ? "Remove from favorite ready plans" : "Save ready plan"}
       aria-pressed={saved}
-      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-[0_12px_28px_rgba(0,0,0,0.28)] backdrop-blur-xl transition hover:scale-105 hover:border-[#ff7a00]/45 hover:text-[#ffb46c] disabled:opacity-60 ${className}`}
+      className={`inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/15 bg-black/45 text-white shadow-[0_12px_28px_rgba(0,0,0,0.28)] backdrop-blur-xl transition hover:scale-105 hover:border-[#FF4F0F]/45 hover:text-[#ffb46c] disabled:opacity-60 ${className}`}
     >
-      <Heart
-        size={17}
-        className={saved ? "fill-[#ff7a00] text-[#ff7a00]" : "text-white"}
+      <Bookmark
+        size={22} strokeWidth={1.4}
+        className={saved ? "fill-[#FF4F0F] text-[#FF4F0F]" : "text-white"}
       />
     </button>
   );

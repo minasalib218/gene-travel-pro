@@ -1,3 +1,4 @@
+import { publicImage, publicItinerary } from "@/lib/published-media";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
@@ -43,7 +44,7 @@ export default async function ReadyPlanCustomerPreviewPage({
                           orderBy: { sortOrder: "asc" },
                           select: {
                             id: true,
-                            affiliateUrl: true,
+                            affiliateUrl: true, title:true, type:true,
                             buttonLabel: true,
                             sortOrder: true,
                           },
@@ -74,14 +75,14 @@ export default async function ReadyPlanCustomerPreviewPage({
     contentJson: (plan as any).contentJson,
   });
   const bookableItems = getReadyPlanBookableItems(rawContent, (plan as any).dayRecords);
-  const content = sanitizeReadyPlanContentForPublic(rawContent);
+  const content = publicItinerary(sanitizeReadyPlanContentForPublic(rawContent), publicImage(plan.heroImage || plan.coverImage));
 
   return (
     <CinematicReadyPlanPage
       planId={plan.id}
       slug={plan.slug}
       content={content}
-      bookableItemIds={bookableItems.ids}
+      country={(plan as any).country} currency={plan.currency} bookableItemIds={bookableItems.ids}
       bookableItemRecordIds={bookableItems.recordIdsByContentId}
       trackView={false}
     />

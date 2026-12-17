@@ -1,3 +1,4 @@
+import localPhotos from "./ready-plan-local-images.json";
 // Public rendering only. Keep the CMS originals intact for future recovery.
 const mirrors: Record<string,string> = {
   "0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506835/gene-travel/ready-plans/0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg",
@@ -81,6 +82,9 @@ export function publicImage(url?: string | null, backup = fallback): string {
   if (!url || unavailablePhotos.has(url)) return backup;
   if (!url.startsWith(source)) return url;
   const filename = url.split(/[?#]/)[0].split("/").pop() || "";
+  if(Object.prototype.hasOwnProperty.call(localPhotos,filename)){
+    return localPhotos[filename as keyof typeof localPhotos].split("/").map(encodeURIComponent).join("/");
+  }
   return Object.prototype.hasOwnProperty.call(mirrors, filename) ? mirrors[filename] : backup;
 }
 
