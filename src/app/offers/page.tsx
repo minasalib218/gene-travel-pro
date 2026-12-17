@@ -44,9 +44,9 @@ export default async function OffersPage() {
       .map((offer) => ({
         title: offer.title,
         location: [offer.location, offer.country].filter(Boolean).join(", "),
-        duration: offer.duration || "Curated travel window",
-        price: offer.startingPrice || "Custom pricing",
-        discount: offer.discountBadge || "Limited offer",
+        duration: offer.duration === "Curated travel window" ? "" : offer.duration,
+        price: offer.startingPrice === "Custom pricing" ? "" : offer.startingPrice,
+        discount: offer.discountBadge === "Limited offer" ? "" : offer.discountBadge,
         image: offer.imageUrl || "/images/customize-band.jpg",
         href: `/offers/${encodeURIComponent(offer.slug)}`,
       }));

@@ -1,3 +1,4 @@
+import { headline, tripMeta, displayPrice } from "@/lib/card-copy";
 import { publishedMedia } from "@/lib/published-media";
 import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import Navbar from "@/components/Navbar";
@@ -19,7 +20,7 @@ export const metadata = buildSeoMetadata({
 });
 
 export default async function ReadyPlansPage() {
-  const { publicImage } = await publishedMedia();
+  const { planImage } = await publishedMedia();
   let plans: Awaited<ReturnType<typeof getPublishedPlanCards>> = [];
   let dbError: string | null = null;
   let favoritePlanIds = new Set<string>();
@@ -52,7 +53,7 @@ export default async function ReadyPlansPage() {
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.18),transparent_30%),linear-gradient(180deg,#161616_0%,#090909_55%,#050505_100%)]" />
       <Navbar />
 
-      <section className="mx-auto max-w-7xl px-3 pb-16 pt-28 sm:px-5 md:px-8 md:pt-32">
+      <section className="mx-auto max-w-7xl px-3 pb-16 pt-40 sm:px-5 md:px-8 md:pt-56 lg:pt-32">
         <div className="rounded-[24px] border border-white/10 bg-white/[0.05] p-4 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:rounded-[36px] sm:p-8">
           <div className="max-w-3xl">
             <div className="text-xs uppercase tracking-[0.28em] text-[#ffb066]">
@@ -78,14 +79,14 @@ export default async function ReadyPlansPage() {
               <div key={plan.id} className="relative min-w-[82vw] max-w-[320px] snap-start md:min-w-0 md:max-w-none">
                 <CinematicCard
                   href={`/ready-plans/${encodeURIComponent(String(plan.slug ?? plan.id))}`}
-                  title={plan.title}
-                  subtitle={`${plan.destination} | ${Number(plan.daysCount ?? 0)} days`}
-                  imageUrl={publicImage(plan.heroImage || plan.coverImage)}
-                  rightMeta={
-                    <div className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-white/70">
-                      {plan.priceFrom ? `From ${plan.priceFrom} ${plan.currency}` : "Open"}
+                  title={headline(plan.title)}
+                  subtitle={[plan.destination, tripMeta(plan.daysCount, plan.style)].filter(Boolean).join(" · ")}
+                  imageUrl={planImage(plan.heroImage, plan.coverImage)}
+                  rightMeta={plan.priceFrom != null && plan.priceFrom > 0 && (
+                    <div className="shrink-0 rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-white/90">
+                      From {displayPrice(String(plan.priceFrom), plan.currency)}
                     </div>
-                  }
+                  )}
                 />
                 <div className="absolute right-4 top-4 z-10">
                   <ReadyPlanFavoriteButton

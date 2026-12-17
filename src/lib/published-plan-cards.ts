@@ -11,10 +11,10 @@ export const getPublishedPlanCards = unstable_cache(
       ...(home ? { take: 6 } : {}),
       select: {
         id: true, slug: true, title: true, subtitle: true, destination: true,
-        daysCount: true, heroImage: true, coverImage: true, priceFrom: true, currency: true,
+        style: true, daysCount: true, heroImage: true, coverImage: true, priceFrom: true, currency: true,
       },
     });
   },
-  ["published-plan-cards-v1"],
+  ["published-plan-cards-v2"],
   { revalidate: 900, tags: ["published-ready-plans"] },
 );

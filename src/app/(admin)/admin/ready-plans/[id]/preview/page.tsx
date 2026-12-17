@@ -24,7 +24,7 @@ export default async function ReadyPlanCustomerPreviewPage({
 }: {
   params: { id: string };
 }) {
-  const { publicImage, publicItinerary } = await publishedMedia();
+  const { planImage, publicItinerary } = await publishedMedia();
   const admin = await requireAdmin();
   if (!admin.ok) return notFound();
 
@@ -76,7 +76,7 @@ export default async function ReadyPlanCustomerPreviewPage({
     contentJson: (plan as any).contentJson,
   });
   const bookableItems = getReadyPlanBookableItems(rawContent, (plan as any).dayRecords);
-  const content = publicItinerary(sanitizeReadyPlanContentForPublic(rawContent), publicImage(plan.heroImage || plan.coverImage));
+  const content = publicItinerary(sanitizeReadyPlanContentForPublic(rawContent), planImage(plan.heroImage, plan.coverImage));
 
   return (
     <CinematicReadyPlanPage

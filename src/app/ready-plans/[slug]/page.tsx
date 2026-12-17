@@ -95,7 +95,7 @@ const getPublishedReadyPlan = unstable_cache(
 );
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
-  const { publicImage } = await publishedMedia();
+  const { planImage } = await publishedMedia();
   const plan = await getPublishedReadyPlan(params.slug);
 
   if (!plan || plan.status !== "PUBLISHED") {
@@ -118,7 +118,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       summary: (plan as any).summary,
     }),
     path: `/ready-plans/${plan.slug}`,
-    image: publicImage(plan.heroImage || plan.coverImage),
+    image: planImage(plan.heroImage, plan.coverImage),
   });
 }
 
@@ -127,7 +127,7 @@ export default async function ReadyPlanDetailPage({
 }: {
   params: { slug: string };
 }) {
-  const { publicImage, publicItinerary } = await publishedMedia();
+  const { planImage, publicItinerary } = await publishedMedia();
   const plan = await getPublishedReadyPlan(params.slug);
 
   if (!plan || plan.status !== "PUBLISHED") return notFound();
@@ -148,7 +148,7 @@ export default async function ReadyPlanDetailPage({
   const bookableItems = getReadyPlanBookableItems(rawContent, (plan as any).dayRecords);
   const content = publicItinerary(
     sanitizeReadyPlanContentForPublic(rawContent),
-    publicImage(plan.heroImage || plan.coverImage)
+    planImage(plan.heroImage, plan.coverImage)
   );
 
   return (

@@ -6,7 +6,7 @@ const layout = fs.readFileSync("src/app/layout.tsx", "utf8");
 
 assert.match(component, /gene_signup_popup_seen/);
 assert.match(component, /7 \* 24 \* 60 \* 60 \* 1000/);
-assert.match(component, /OPEN_DELAY_MS = 2400/);
+assert.match(component, /OPEN_DELAY_MS = 45000/);
 assert.match(component, /auth\.getSession\(\)/);
 assert.match(component, /role="dialog"/);
 assert.match(component, /aria-modal="true"/);

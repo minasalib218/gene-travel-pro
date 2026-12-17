@@ -46,3 +46,11 @@ for (const [key, path] of Object.entries(photos)) {
   }
 }
 console.log("Validated local photos", Object.keys(photos).length);
+assert.equal(offline.planImage(url, "/cover.jpg"), "/cover.jpg");
+assert.equal(online.planImage(url, "/cover.jpg"), url);
+assert.equal(offline.publicItinerary({ suggestions: [item] }, "/cover.jpg").suggestions[0].imageUrl, "");
+for (const [key, path] of Object.entries(photos)) {
+  if (!cdn[path] && /[&+,]/.test(path)) {
+    assert.equal(offline.publicImage(root + key), encodeURI(path));
+  }
+}

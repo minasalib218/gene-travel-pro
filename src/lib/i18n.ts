@@ -23,7 +23,11 @@ const english: Dictionary = {
   "nav.logoSuffix": "Travel Planner",
   "nav.planSmarter": "Plan Smarter With AI",
 
-  "home.hero.discover": "Discover Location",
+  "nav.readyPlans": "Ready Plans",
+  "home.hero.message": "Find the trip that feels like you.",
+  "home.hero.description": "Discover handpicked travel plans and customize your next escape around your style.",
+  "home.hero.explore": "Explore Ready Plans",
+  "home.hero.discover": "View Ready Plan",
   "home.hero.recommendationDestination": "Recommendation Destination",
   "home.hero.recommendationDescription":
     "Discover destinations beyond imagination—where every road leads to a story, every moment is perfectly planned, and your journey is crafted with precision, beauty, and intelligence by Gene.",
@@ -69,11 +73,10 @@ const english: Dictionary = {
     "Welcome to your full travel ecosystem with a calm cinematic interface and premium planning flow.",
 
   "pricing.headerTitle": "Pricing & Pass",
-  "pricing.heroBadge": "Cinematic AI Planner • API-first • Real booking data",
+  "pricing.heroBadge": "AI trip planning",
   "pricing.heroTitle": "One Smart Plan. Zero Travel Stress.",
   "pricing.heroHighlight": "then book instantly",
-  "pricing.heroDescription":
-    "Unlock AI-powered travel planning with real-time accuracy, smart recommendations, weather-aware schedules, optimized routes, and personalized itineraries designed around your style, budget, and travel goals.",
+  "pricing.heroDescription": "Browse Ready Plans for free. Customization is free where available. Choose a paid pass to create a personalized itinerary with AI.",
   "pricing.basic.name": "Basic",
   "pricing.basic.tagline": "Perfect for one short trip",
   "pricing.pro.name": "Pro",
@@ -82,10 +85,10 @@ const english: Dictionary = {
   "pricing.agency.tagline": "For frequent trips + more edits",
   "pricing.mostPopular": "Most Popular",
   "pricing.oneTime": "one-time",
-  "pricing.payUnlock": "Pay & Unlock Planner",
+  "pricing.payUnlock": "Get My Travel Pass",
   "pricing.afterPayment":
     "After payment: activate pass → AI Planner Input → Timeline Editor → cinematic plan analysis.",
-  "pricing.footerTitle": "Upgrade edits anytime",
+  "pricing.footerTitle": "Your travel pass",
   "pricing.footerDescription":
     "Need more changes after your edit window ends? You can reactivate editing with $5 for 4 edits. All plans stay saved even when the pass expires.",
 
@@ -173,7 +176,11 @@ const arabic: Dictionary = {
   "nav.logoSuffix": "مخطط السفر",
   "nav.planSmarter": "خطط بذكاء مع الذكاء الاصطناعي",
 
-  "home.hero.discover": "اكتشف الوجهة",
+  "nav.readyPlans": "خطط جاهزة",
+  "home.hero.message": "اكتشف الرحلة التي تشبهك.",
+  "home.hero.description": "اكتشف خطط سفر مختارة وخصّص رحلتك القادمة حسب ذوقك.",
+  "home.hero.explore": "استكشف الخطط الجاهزة",
+  "home.hero.discover": "عرض الخطة",
   "home.hero.recommendationDestination": "وجهات مقترحة",
   "home.hero.recommendationDescription":
     "اكتشف مزيداً من أجواء الوجهات بنفس الإطار السينمائي الهادئ الذي يقود الصفحة الرئيسية.",
@@ -215,11 +222,10 @@ const arabic: Dictionary = {
     "مرحباً بك في منظومة السفر الكاملة بواجهة سينمائية هادئة وتجربة تخطيط مميزة.",
 
   "pricing.headerTitle": "الأسعار والباقة",
-  "pricing.heroBadge": "مخطط سفر سينمائي • واجهات API أولاً • بيانات حجز حقيقية",
+  "pricing.heroBadge": "تخطيط الرحلات بالذكاء الاصطناعي",
   "pricing.heroTitle": "اختر باقتك. ابنِ خطة دقيقة — ثم احجز فوراً.",
   "pricing.heroHighlight": "ثم احجز فوراً",
-  "pricing.heroDescription":
-    "يعتمد Gene على بيانات مزودين حقيقية للفنادق والجولات والمسارات والطقس. الذكاء الاصطناعي يرتب ويشرح فقط — ولا يخترع النتائج. بعد الدفع، تفتح لك الباقة محرر الجدول والتحليل السينمائي.",
+  "pricing.heroDescription": "تصفّح الخطط الجاهزة مجانًا وخصّصها مجانًا حيثما يتاح ذلك. اختر باقة مدفوعة لإنشاء رحلة خاصة بك بالذكاء الاصطناعي.",
   "pricing.basic.name": "الأساسي",
   "pricing.basic.tagline": "مثالي لرحلة قصيرة واحدة",
   "pricing.pro.name": "الاحترافي",
@@ -228,10 +234,10 @@ const arabic: Dictionary = {
   "pricing.agency.tagline": "للرحلات المتكررة وتعديلات أكثر",
   "pricing.mostPopular": "الأكثر طلباً",
   "pricing.oneTime": "مرة واحدة",
-  "pricing.payUnlock": "ادفع وافتح المخطط",
+  "pricing.payUnlock": "احصل على باقة السفر",
   "pricing.afterPayment":
     "بعد الدفع: تفعيل الباقة ← إدخال الرحلة ← محرر الجدول ← التحليل السينمائي.",
-  "pricing.footerTitle": "طوّر التعديلات في أي وقت",
+  "pricing.footerTitle": "باقة السفر",
   "pricing.footerDescription":
     "إذا احتجت تعديلات أكثر بعد انتهاء فترة التعديل، يمكنك إعادة التفعيل مقابل 5 دولارات لأربع تعديلات. كل الخطط تبقى محفوظة حتى بعد انتهاء الباقة.",
 
@@ -318,7 +324,11 @@ const french: Dictionary = {
   "nav.language": "Langue",
   "nav.logoSuffix": "Planificateur de voyage",
   "nav.planSmarter": "Planifiez plus intelligemment avec l'IA",
-  "home.hero.discover": "Découvrir",
+  "nav.readyPlans": "Voyages prêts",
+  "home.hero.message": "Trouvez le voyage qui vous ressemble.",
+  "home.hero.description": "Découvrez nos itinéraires choisis avec soin et adaptez votre prochaine escapade à vos envies.",
+  "home.hero.explore": "Voir les itinéraires",
+  "home.hero.discover": "Voir le voyage",
   "home.hero.recommendationDestination": "Destinations recommandées",
   "home.hero.recommendationDescription":
     "Découvrez plus d'ambiances de destination avec le même cadrage cinématographique apaisant.",
@@ -359,11 +369,10 @@ const french: Dictionary = {
   "home.footer.description":
     "Bienvenue dans votre écosystème de voyage complet avec une interface cinématographique apaisante.",
   "pricing.headerTitle": "Tarifs et pass",
-  "pricing.heroBadge": "Planificateur IA cinématographique • API-first • Données réelles",
+  "pricing.heroBadge": "Planification de voyage par IA",
   "pricing.heroTitle": "Choisissez votre pass. Construisez un plan précis — puis réservez instantanément.",
   "pricing.heroHighlight": "puis réservez instantanément",
-  "pricing.heroDescription":
-    "Gene utilise de vraies données fournisseurs. L'IA classe et explique seulement — elle n'invente jamais les résultats.",
+  "pricing.heroDescription": "Consultez gratuitement les itinéraires et personnalisez-les sans frais lorsque cette option est disponible. Un pass payant permet de créer un voyage sur mesure avec l’IA.",
   "pricing.basic.name": "Essentiel",
   "pricing.basic.tagline": "Parfait pour un court voyage",
   "pricing.pro.name": "Pro",
@@ -372,10 +381,10 @@ const french: Dictionary = {
   "pricing.agency.tagline": "Pour les voyages fréquents",
   "pricing.mostPopular": "Le plus populaire",
   "pricing.oneTime": "paiement unique",
-  "pricing.payUnlock": "Payer et débloquer",
+  "pricing.payUnlock": "Obtenir mon pass voyage",
   "pricing.afterPayment":
     "Après paiement : activation → saisie IA → éditeur de timeline → analyse cinématographique.",
-  "pricing.footerTitle": "Ajoutez des modifications à tout moment",
+  "pricing.footerTitle": "Votre pass voyage",
   "pricing.footerDescription":
     "Vous pouvez réactiver les modifications plus tard et tous les plans restent sauvegardés.",
   "signin.welcome": "Bon retour",
@@ -457,7 +466,11 @@ const spanish: Dictionary = {
   "nav.language": "Idioma",
   "nav.logoSuffix": "Planificador de viajes",
   "nav.planSmarter": "Planifica mejor con IA",
-  "home.hero.discover": "Descubrir destino",
+  "nav.readyPlans": "Planes listos",
+  "home.hero.message": "Encuentra el viaje que va contigo.",
+  "home.hero.description": "Descubre itinerarios seleccionados y adapta tu próxima escapada a tu estilo.",
+  "home.hero.explore": "Explorar planes",
+  "home.hero.discover": "Ver el plan",
   "home.hero.recommendationDestination": "Destinos recomendados",
   "home.hero.recommendationDescription":
     "Descubre más ambientes de destino con la misma dirección cinematográfica tranquila.",
@@ -498,11 +511,10 @@ const spanish: Dictionary = {
   "home.footer.description":
     "Bienvenido a tu ecosistema completo de viaje con una interfaz cinematográfica tranquila.",
   "pricing.headerTitle": "Precios y pase",
-  "pricing.heroBadge": "Planificador IA cinematográfico • API-first • Datos reales",
+  "pricing.heroBadge": "Planificación de viajes con IA",
   "pricing.heroTitle": "Elige tu pase. Construye un plan preciso — y reserva al instante.",
   "pricing.heroHighlight": "y reserva al instante",
-  "pricing.heroDescription":
-    "Gene usa datos reales de proveedores. La IA solo clasifica y explica; nunca inventa resultados.",
+  "pricing.heroDescription": "Explora planes gratis y personalízalos sin coste cuando sea posible. Elige un pase de pago para crear un itinerario con IA.",
   "pricing.basic.name": "Básico",
   "pricing.basic.tagline": "Perfecto para un viaje corto",
   "pricing.pro.name": "Pro",
@@ -511,10 +523,10 @@ const spanish: Dictionary = {
   "pricing.agency.tagline": "Para viajes frecuentes",
   "pricing.mostPopular": "Más popular",
   "pricing.oneTime": "pago único",
-  "pricing.payUnlock": "Pagar y desbloquear",
+  "pricing.payUnlock": "Obtener mi pase de viaje",
   "pricing.afterPayment":
     "Después del pago: activar pase → entrada IA → editor de timeline → análisis cinematográfico.",
-  "pricing.footerTitle": "Mejora tus ediciones cuando quieras",
+  "pricing.footerTitle": "Tu pase de viaje",
   "pricing.footerDescription":
     "Puedes reactivar ediciones más tarde y todos los planes siguen guardados.",
   "signin.welcome": "Bienvenido de nuevo",

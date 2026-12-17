@@ -8,7 +8,7 @@
     linear-gradient(140deg, #021b1e, #011d1e 60%, #001518);
   color: #fff9eb;
   min-height: 100dvh;
-  padding-bottom: calc(126px + env(safe-area-inset-bottom));
+  padding-bottom: calc(156px + env(safe-area-inset-bottom));
   overflow-wrap: anywhere;
   color-scheme: dark;
 }
@@ -372,7 +372,7 @@
 .caption {
   width: 100%;
   padding: 62px 13px 13px;
-  background: linear-gradient(transparent, #001a1c87 26%, #001a1cd6);
+  background: linear-gradient(transparent, #001a1cc9 26%, #001a1cf5);
   text-shadow: 0 1px 4px #001212;
 }
 .caption h4 {
@@ -664,4 +664,15 @@
 }
 .page .small:only-child h4 {
   font-size: 23px;
+}
+
+.page :is(.card, .small, .hotelFace) {
+  background-color: #103637;
+  background-image: linear-gradient(145deg, #1f5252, #031e20);
+}
+.page :is(.caption, .hotelLabel, .heading) {
+  text-shadow: 0 1px 5px #000b;
+}
+.page :is(.card, .small, .hotelBody) {
+  scroll-margin-block-end: calc(150px + env(safe-area-inset-bottom));
 }

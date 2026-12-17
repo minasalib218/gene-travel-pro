@@ -1,5 +1,6 @@
 "use client";
 
+import { headline } from "@/lib/card-copy";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowRight, Compass, Globe2, Landmark, Mountain, Waves } from "lucide-react";
@@ -80,11 +81,12 @@ export default function DestinationFilterShowcase({ sections }: { sections: Dest
               <button
                 key={section.id}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setActiveSectionId(section.id)}
-                className={`group flex min-w-[148px] items-center gap-2.5 rounded-[20px] border px-3 py-3 text-left transition duration-300 sm:min-w-[165px] sm:gap-3 sm:px-4 md:rounded-[22px] ${
+                className={`group flex shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-orange-500 min-w-[148px] items-center gap-2.5 rounded-[20px] border px-3 py-3 text-left transition duration-300 sm:min-w-[165px] sm:gap-3 sm:px-4 md:rounded-[22px] ${
                   active
                     ? "border-[#ff7a00]/55 bg-[#17120d] text-white shadow-[0_18px_40px_rgba(255,122,0,0.2)]"
-                    : "border-black/8 bg-white/58 text-[#2d241b] hover:border-[#ff7a00]/35 hover:bg-white/78"
+                    : "border-black/20 bg-white/90 text-[#251a10] hover:border-[#ff7a00]/35 hover:bg-white/78"
                   }`}
                 >
                 <span
@@ -97,10 +99,7 @@ export default function DestinationFilterShowcase({ sections }: { sections: Dest
                   <Icon size={20} />
                 </span>
                 <span>
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c56b1a]">
-                    {section.eyebrow}
-                  </span>
-                  <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.1em] sm:text-sm sm:tracking-[0.12em]">{section.title}</span>
+                  <span className="block text-sm font-semibold">{section.title}</span>
                 </span>
               </button>
             );
@@ -113,11 +112,12 @@ export default function DestinationFilterShowcase({ sections }: { sections: Dest
         <div className="relative flex gap-3 overflow-x-auto pb-1 [-webkit-overflow-scrolling:touch] [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
           <button
             type="button"
-            onClick={() => setActiveTripStyle("all")}
-            className={`group flex min-w-[148px] items-center gap-2.5 rounded-[20px] border px-3 py-3 text-left transition duration-300 sm:min-w-[165px] sm:gap-3 sm:px-4 md:rounded-[22px] ${
+            aria-pressed={activeTripStyle === "all"}
+                onClick={() => setActiveTripStyle("all")}
+            className={`group flex shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-orange-500 min-w-[148px] items-center gap-2.5 rounded-[20px] border px-3 py-3 text-left transition duration-300 sm:min-w-[165px] sm:gap-3 sm:px-4 md:rounded-[22px] ${
               activeTripStyle === "all"
                 ? "border-[#ff7a00]/55 bg-[#17120d] text-white shadow-[0_18px_40px_rgba(255,122,0,0.2)]"
-                : "border-black/8 bg-white/58 text-[#2d241b] hover:border-[#ff7a00]/35 hover:bg-white/78"
+                : "border-black/20 bg-white/90 text-[#251a10] hover:border-[#ff7a00]/35 hover:bg-white/78"
             }`}
           >
             <span
@@ -130,10 +130,7 @@ export default function DestinationFilterShowcase({ sections }: { sections: Dest
               <Compass size={20} />
             </span>
             <span>
-              <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c56b1a]">
-                Filter
-              </span>
-              <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.1em] sm:text-sm sm:tracking-[0.12em]">All Styles</span>
+              <span className="block text-sm font-semibold">All Styles</span>
             </span>
           </button>
           {destinationTripStyles.map((style) => {
@@ -144,11 +141,12 @@ export default function DestinationFilterShowcase({ sections }: { sections: Dest
               <button
                 key={style.value}
                 type="button"
+                aria-pressed={active}
                 onClick={() => setActiveTripStyle(style.value)}
-                className={`group flex min-w-[168px] items-center gap-2.5 rounded-[20px] border px-3 py-3 text-left transition duration-300 sm:min-w-[190px] sm:gap-3 sm:px-4 md:rounded-[22px] ${
+                className={`group flex shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-orange-500 min-w-[168px] items-center gap-2.5 rounded-[20px] border px-3 py-3 text-left transition duration-300 sm:min-w-[190px] sm:gap-3 sm:px-4 md:rounded-[22px] ${
                   active
                     ? "border-[#ff7a00]/55 bg-[#17120d] text-white shadow-[0_18px_40px_rgba(255,122,0,0.2)]"
-                    : "border-black/8 bg-white/58 text-[#2d241b] hover:border-[#ff7a00]/35 hover:bg-white/78"
+                    : "border-black/20 bg-white/90 text-[#251a10] hover:border-[#ff7a00]/35 hover:bg-white/78"
                 }`}
               >
                 <span
@@ -161,10 +159,7 @@ export default function DestinationFilterShowcase({ sections }: { sections: Dest
                   <Icon size={20} />
                 </span>
                 <span>
-                  <span className="block text-[10px] font-semibold uppercase tracking-[0.2em] text-[#c56b1a]">
-                    Style
-                  </span>
-                  <span className="mt-1 block text-[12px] font-semibold uppercase tracking-[0.1em] sm:text-sm sm:tracking-[0.12em]">{style.label}</span>
+                  <span className="block text-sm font-semibold">{style.label}</span>
                 </span>
               </button>
             );
@@ -175,10 +170,6 @@ export default function DestinationFilterShowcase({ sections }: { sections: Dest
       <section key={activeSection.id} className="animate-[destinationReveal_420ms_ease]">
         <div className="mb-5 flex flex-col gap-2 md:flex-row md:items-end md:justify-between">
           <div>
-            <div className="inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.22em] text-[#c56b1a]">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#ff7a00] shadow-[0_0_16px_rgba(255,122,0,0.7)]" />
-              Selected Region
-            </div>
             <h2 className="mt-2 text-3xl font-semibold leading-none tracking-[-0.04em] text-[#17120d] md:text-4xl">
               {activeSection.title}
             </h2>
@@ -223,7 +214,7 @@ function DestinationCard({ card }: { card: DestinationShowcaseCard }) {
   return (
     <Link
       href={card.href}
-      className="group relative flex min-h-[310px] overflow-hidden rounded-[24px] border border-black/8 bg-[#1c1815] shadow-[0_22px_48px_rgba(36,24,13,0.13)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_34px_70px_rgba(36,24,13,0.2)] sm:min-h-[360px] md:rounded-[28px] lg:min-h-[400px] 2xl:min-h-[430px] 2xl:rounded-[30px]"
+      className="group relative flex min-h-[310px] overflow-hidden rounded-[24px] border border-black/8 bg-[#1c1815] bg-gradient-to-br from-[#544534] to-[#181513] shadow-[0_22px_48px_rgba(36,24,13,0.13)] transition duration-300 hover:-translate-y-1.5 hover:shadow-[0_34px_70px_rgba(36,24,13,0.2)] sm:min-h-[360px] md:rounded-[28px] lg:min-h-[400px] 2xl:min-h-[430px] 2xl:rounded-[30px]"
     >
       <Image
         src={card.image}
@@ -235,10 +226,10 @@ function DestinationCard({ card }: { card: DestinationShowcaseCard }) {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,9,7,0.02)_0%,rgba(13,9,7,0.18)_38%,rgba(13,9,7,0.9)_100%)]" />
 
       <div className="absolute left-3 top-3 flex max-w-[76%] flex-wrap gap-1.5 sm:left-4 sm:top-4 sm:gap-2">
-        {(card.tripStyles?.length ? card.tripStyles : (["adventure"] as DestinationTripStyleValue[])).slice(0, 3).map((tag) => (
+        {(card.tripStyles ?? []).slice(0, 3).map((tag) => (
           <span
             key={tag}
-            className={`rounded-full border px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md sm:px-3 sm:text-[10px] sm:tracking-[0.14em] ${tripStyleLabelClasses[tag]}`}
+            className={`rounded-full border px-2.5 py-1 text-[11px] font-semibold text-white backdrop-blur-md sm:px-3 sm:text-[10px] sm:tracking-[0.14em] ${tripStyleLabelClasses[tag]}`}
           >
             {getDestinationTripStyleLabel(tag)}
           </span>
@@ -247,8 +238,8 @@ function DestinationCard({ card }: { card: DestinationShowcaseCard }) {
 
       <div className="relative mt-auto flex w-full items-end justify-between gap-3 p-4 sm:gap-4 sm:p-5">
         <div className="max-w-[80%] text-white">
-          <div className="text-[23px] font-semibold leading-none tracking-[-0.04em] sm:text-[28px] 2xl:text-[30px]">{card.title}</div>
-          <div className="mt-2 text-xs font-medium text-white/72 sm:text-sm">{card.slogan || card.country}</div>
+          <div className="line-clamp-2 text-[23px] font-semibold leading-tight tracking-[-0.04em] sm:text-[28px] 2xl:text-[30px]" title={card.title}>{headline(card.title)}</div>
+          <div className="mt-2 text-xs font-medium text-white/72 sm:text-sm">{card.country}</div>
         </div>
 
         <span className="mb-1 inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-full border border-[#ff7a00]/65 bg-black/45 text-[#ffb15f] shadow-[0_0_0_rgba(255,122,0,0)] transition duration-300 group-hover:shadow-[0_0_22px_rgba(255,122,0,0.45)] sm:h-11 sm:w-11">

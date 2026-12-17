@@ -1,3 +1,4 @@
+import { displayPrice, headline } from "@/lib/card-copy";
 import Image from "next/image";
 import Link from "next/link";
 import type { LucideIcon } from "lucide-react";
@@ -95,7 +96,7 @@ export default function CollectionShowcasePage(props: CollectionShowcasePageProp
         <div className="absolute inset-x-0 top-0 h-40 bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.18),transparent_58%)]" />
         <div className="absolute inset-x-0 bottom-0 h-48 bg-[radial-gradient(circle_at_bottom,rgba(40,28,21,0.08),transparent_55%)]" />
 
-        <div className="mx-auto w-full max-w-[1560px] px-4 pb-16 pt-28 sm:px-5 md:px-6 md:pb-20 md:pt-32 lg:px-8">
+        <div className="mx-auto w-full max-w-[1560px] px-4 pb-16 pt-40 sm:px-5 md:px-6 md:pb-20 md:pt-56 lg:pt-32 lg:px-8">
           <div className="grid min-w-0 gap-8 lg:gap-10 xl:grid-cols-[260px_minmax(0,1fr)] 2xl:grid-cols-[300px_minmax(0,1fr)]">
             <div className="min-w-0 xl:sticky xl:top-28 xl:self-start">
               <div className="inline-flex items-center gap-3 text-[12px] font-semibold uppercase tracking-[0.22em] text-[#c56b1a]">
@@ -105,7 +106,7 @@ export default function CollectionShowcasePage(props: CollectionShowcasePageProp
                 {props.label}
               </div>
 
-              <h1 className="mt-6 max-w-[12ch] text-[40px] font-semibold uppercase leading-[0.92] tracking-[-0.04em] text-[#17120d] sm:text-5xl md:text-6xl xl:max-w-[10ch]">
+              <h1 className="mt-6 max-w-[12ch] text-[38px] font-semibold leading-[1.02] tracking-[-0.04em] text-[#17120d] sm:text-5xl md:text-6xl xl:max-w-[10ch]">
                 {props.title}
               </h1>
 
@@ -213,7 +214,7 @@ function DestinationCard({ card }: { card: DestinationShowcaseCard }) {
 
       <div className="relative mt-auto flex w-full items-end justify-between gap-4 p-5">
         <div className="max-w-[80%] text-white">
-          <div className="text-[30px] font-semibold leading-none tracking-[-0.04em]">{card.title}</div>
+          <div className="line-clamp-2 text-[28px] font-semibold leading-tight tracking-[-0.04em]" title={card.title}>{headline(card.title)}</div>
           <div className="mt-2 text-lg text-white/88">{card.country}</div>
         </div>
 
@@ -237,25 +238,24 @@ function OfferCard({ card }: { card: OfferShowcaseCard }) {
       />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(13,9,7,0.06)_0%,rgba(13,9,7,0.12)_28%,rgba(13,9,7,0.92)_100%)]" />
 
-      <div className="absolute left-4 top-4 rounded-full bg-[#ff7a00] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_12px_24px_rgba(255,122,0,0.3)]">
+      {card.discount && (<div className="absolute left-4 top-4 rounded-full bg-[#ff7a00] px-3 py-1 text-[11px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_12px_24px_rgba(255,122,0,0.3)]">
         {card.discount}
-      </div>
+      </div>)}
 
       <div className="relative flex min-h-[390px] flex-col justify-end p-5 text-white">
-        <div className="text-[30px] font-semibold leading-none tracking-[-0.04em]">{card.title}</div>
-        <div className="mt-4 flex items-center gap-2 text-sm text-white/82">
+        <div className="line-clamp-2 text-[28px] font-semibold leading-tight tracking-[-0.04em]" title={card.title}>{headline(card.title)}</div>
+        {card.location && (<div className="mt-4 flex items-center gap-2 text-sm text-white/82">
           <MapPin size={15} className="text-[#ffb15f]" />
           {card.location}
-        </div>
+        </div>)}
         <div className="mt-4 flex items-end justify-between gap-4">
           <div>
             <div className="text-sm text-white/76">{card.duration}</div>
           </div>
-          <div className="text-right">
+          {card.price && (<div className="text-right">
             <div className="text-xs uppercase tracking-[0.16em] text-white/62">Starting from</div>
-            <div className="mt-2 text-4xl font-semibold leading-none tracking-[-0.05em]">{card.price}</div>
-            <div className="mt-1 text-sm text-white/72">/person</div>
-          </div>
+            <div className="mt-2 text-3xl font-semibold leading-none tracking-[-0.05em]">{displayPrice(card.price)}</div>
+          </div>)}
         </div>
 
         <div className="mt-6">
@@ -295,7 +295,7 @@ function EventCard({ card }: { card: EventShowcaseCard }) {
 
       <div className="relative mt-auto flex w-full items-end justify-between gap-4 p-5 text-white">
         <div className="max-w-[80%]">
-          <div className="text-[30px] font-semibold leading-none tracking-[-0.04em]">{card.title}</div>
+          <div className="line-clamp-2 text-[28px] font-semibold leading-tight tracking-[-0.04em]" title={card.title}>{headline(card.title)}</div>
           <div className="mt-4 flex items-center gap-2 text-sm text-white/82">
             <MapPin size={15} className="text-[#ffb15f]" />
             {card.location}

@@ -246,15 +246,15 @@ export default function PricingPage() {
 
           <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-white/60">
-              {currencyState.source === "live" ? "Live FX" : "FX fallback"}
+              {currencyState.source === "live" ? "Current exchange rates" : "Estimated exchange rates"}
               {currencyState.updatedAt ? ` • ${new Date(currencyState.updatedAt).toLocaleDateString()}` : ""}
             </div>
-            <div className="flex items-center gap-2 rounded-full border border-white/10 bg-white/5 p-1">
+            <div className="flex w-full items-center justify-between gap-0.5 rounded-full border border-white/10 bg-white/5 p-1 sm:w-auto sm:gap-2">
               {(["USD", "EUR", "GBP", "SAR", "AED", "EGP"] as CurrencyCode[]).map((code) => (
                 <button
-                  key={code}
+                  key={code} aria-pressed={currency === code}
                   onClick={() => setCurrency(code)}
-                  className={`rounded-full px-3 py-1 text-xs transition ${
+                  className={`min-h-11 rounded-full px-1.5 text-xs transition sm:px-3 ${
                     currency === code ? "bg-white/10 text-white" : "text-white/70 hover:text-white"
                   }`}
                 >
@@ -270,7 +270,7 @@ export default function PricingPage() {
         <div className="mb-10">
           <div className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs text-white/70">
             <span className="h-2 w-2 rounded-full" style={{ backgroundColor: BRAND_ORANGE }} />
-            {t("pricing.heroBadge", "AI planning credits • route tracking • real booking handoff")}
+            {t("pricing.heroBadge", "AI trip planning")}
           </div>
 
           <h1 className="mt-5 text-4xl font-semibold leading-tight md:text-5xl">
@@ -280,7 +280,7 @@ export default function PricingPage() {
           <p className="mt-4 max-w-2xl text-white/70">
             {t(
               "pricing.heroDescription",
-              "Each pass controls your AI planning credits, edit power, and advanced features. Your profile opens only the tools your active pass allows.",
+              "Browse Ready Plans for free. Customization is free where available. Choose a paid pass to create a personalized itinerary with AI.",
             )}
           </p>
         </div>
@@ -291,7 +291,7 @@ export default function PricingPage() {
             return (
               <div
                 key={tier.key}
-                className={`group relative overflow-hidden rounded-3xl border bg-white/5 p-6 backdrop-blur-xl transition ${
+                className={`group relative flex min-w-0 flex-col overflow-hidden rounded-3xl border bg-white/5 p-4 lg:p-6 backdrop-blur-xl transition ${
                   tier.highlight ? "border-white/20" : "border-white/10 hover:border-white/20"
                 }`}
                 style={{
@@ -313,38 +313,38 @@ export default function PricingPage() {
                 />
 
                 {tier.highlight ? (
-                  <div className="mb-4 inline-flex items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/80">
+                  <div className="mb-4 inline-flex self-start items-center rounded-full border border-white/10 bg-white/5 px-3 py-1 text-xs text-white/80">
                     {t("pricing.mostPopular", "Most Popular")}
                   </div>
-                ) : null}
+                ) : <div aria-hidden="true" className="hidden md:block h-[42px]" />}
 
                 <div>
                   <h3 className="text-xl font-semibold">{tier.title}</h3>
-                  <p className="mt-1 text-sm text-white/70">{tier.tagline}</p>
+                  <p className="mt-1 text-sm text-white/80 md:min-h-[60px] lg:min-h-[40px]">{tier.tagline}</p>
                 </div>
 
                 <div className="mt-5">
-                  <div className="text-4xl font-semibold">
+                  <div className="text-3xl font-semibold xl:text-4xl">
                     {tierPrice(tier.basePriceUSD)}
-                    <span className="ml-2 text-sm font-normal text-white/60">{t("pricing.oneTime", "one-time")}</span>
+                    <span className="mt-1 block text-sm font-normal text-white/80">{t("pricing.oneTime", "one-time")}</span>
                   </div>
                   <div className="mt-2 text-sm text-white/70">
                     {rules.expiresInDays} day access window
                   </div>
                 </div>
 
-                <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                <div className="mt-6 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                   <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                    <div className="text-[11px] uppercase tracking-[0.18em] text-white/45">Main Credits</div>
+                    <div className="text-sm leading-5 text-white/90">Trip-planning credits</div>
                     <div className="mt-2 text-2xl font-semibold text-white">{rules.mainCreditsTotal}</div>
                   </div>
                   <div className="rounded-2xl border border-white/10 bg-black/25 p-4">
-                    <div className="text-[11px] uppercase tracking-[0.18em] text-white/45">Edit Credits</div>
+                    <div className="text-sm leading-5 text-white/90">Plan-adjustment credits</div>
                     <div className="mt-2 text-2xl font-semibold text-white">{rules.editCreditsTotal}</div>
                   </div>
                 </div>
 
-                <div className="mt-4 grid gap-3 sm:grid-cols-2">
+                <div className="mt-4 grid gap-3 sm:grid-cols-2 md:grid-cols-1 lg:grid-cols-2">
                   <div className="rounded-2xl border border-white/10 bg-black/25 p-4 text-sm text-white/72">
                     {statLabel(rules.whatIfFreeTotal, "free What If simulations")}
                   </div>
@@ -363,7 +363,7 @@ export default function PricingPage() {
                     : "Expert review not included in this pass"}
                 </div>
 
-                <ul className="mt-6 space-y-2 text-sm text-white/75">
+                <ul className="mt-6 flex-1 space-y-2 text-sm text-white/90">
                   {rules.features.slice(0, 7).map((perk) => (
                     <li key={perk} className="flex items-start gap-2">
                       <span className="mt-[7px] inline-block h-2 w-2 rounded-full" style={{ backgroundColor: BRAND_ORANGE }} />
@@ -373,7 +373,7 @@ export default function PricingPage() {
                 </ul>
 
                 <div className="mt-4 rounded-2xl border border-white/10 bg-black/25 p-4 text-xs text-white/60">
-                  Tracking: remaining credits, live pass status, feature access, and expiry all stay attached to your profile.
+                  Check your remaining credits and pass expiry in your profile.
                 </div>
 
                 <LemonCheckoutButton
@@ -394,7 +394,7 @@ export default function PricingPage() {
                       source: "pricing_page",
                     })
                   }
-                  className="mt-7 w-full rounded-2xl px-4 py-3 text-sm font-semibold transition"
+                  className="mt-7 min-h-12 w-full rounded-2xl px-4 py-3 text-sm font-semibold transition"
                   style={{
                     background: tier.highlight
                       ? `linear-gradient(135deg, ${BRAND_ORANGE}, rgba(255,170,90,0.95))`
@@ -402,11 +402,11 @@ export default function PricingPage() {
                     boxShadow: tier.highlight ? "0 12px 35px rgba(255,122,0,0.22)" : "0 10px 25px rgba(0,0,0,0.35)",
                   }}
                 >
-                  {t("pricing.payUnlock", "Pay & Unlock Planner")}
+                  {t("pricing.payUnlock", "Get My Travel Pass")}
                 </LemonCheckoutButton>
 
                 <p className="mt-3 text-xs text-white/55">
-                  Secure checkout is handled through the current payment provider, while Gene keeps pass activation, credits, and profile access under its own control.
+                  Review your total before you pay at secure checkout.
                 </p>
               </div>
             );
@@ -415,15 +415,15 @@ export default function PricingPage() {
 
         <div className="mt-10 grid gap-5 lg:grid-cols-[1fr_1fr]">
           <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
-            <h4 className="text-lg font-semibold">{t("pricing.footerTitle", "Profile access stays feature-aware")}</h4>
+            <h4 className="text-lg font-semibold">{t("pricing.footerTitle", "Your travel pass")}</h4>
             <p className="mt-2 text-sm text-white/70">
-              Your profile shows only the planning tools, credits, and advanced modules allowed by your active pass.
+              Use trip-planning credits to create itineraries and plan-adjustment credits to revise them.
             </p>
           </div>
           <div className="rounded-3xl border border-white/10 bg-white/5 p-6 backdrop-blur-xl">
             <h4 className="text-lg font-semibold">Currencies made easier</h4>
             <p className="mt-2 text-sm text-white/70">
-              Switch between major currencies from the top bar. Live exchange data can plug in through the pricing currency endpoint, with a safe fallback when a provider is not configured.
+              Prices are set in USD. Other currencies are estimates based on available exchange rates. Check the final amount and currency at checkout.
             </p>
           </div>
         </div>

@@ -8,6 +8,7 @@ import GeneLogo from "@/components/brand/GeneLogo";
 import GlobalSearch from "@/components/search/GlobalSearch";
 const nav=[
   {href:"/",labelKey:"nav.home",fallback:"Home"},
+  {href:"/ready-plans",labelKey:"nav.readyPlans",fallback:"Ready Plans"},
   {href:"/offers",labelKey:"nav.offers",fallback:"Offers"},
   {href:"/destinations",labelKey:"nav.destinations",fallback:"Destinations"},
   {href:"/pricing",labelKey:"nav.pricing",fallback:"Pricing"}
@@ -21,7 +22,7 @@ export default function Navbar(){
       <Link href="/" className="flex items-center select-none">
         <GeneLogo />
       </Link>
-      <div className="flex items-center gap-2 text-sm text-white/70 sm:gap-3 md:hidden">
+      <div className="flex items-center gap-2 text-sm text-white/70 sm:gap-3 lg:hidden">
         <Link
           href="/profile"
           className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/82 transition hover:bg-white/10"
@@ -33,7 +34,7 @@ export default function Navbar(){
       </div>
       <div className="hidden items-center gap-6 text-sm text-white/70 lg:flex">
         {nav.map(it=>{const active=it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);return(
-          <Link key={it.href} href={it.href} className="group relative inline-flex flex-col items-center hover:text-white transition-colors duration-200">
+          <Link key={it.href} aria-current={active ? "page" : undefined} href={it.href} className="group relative inline-flex flex-col items-center hover:text-white transition-colors duration-200">
             <span className={active?"text-white":""}>{t(it.labelKey,it.fallback)}</span>
             <span className={`mt-1 h-[2px] rounded-full bg-brand transition-all duration-300 ${active?"w-6":"w-0 group-hover:w-6"}`} />
           </Link>
@@ -48,15 +49,15 @@ export default function Navbar(){
         <LanguageMenu embedded />
       </div>
       </div>
-      <div className="mt-3 hidden md:block lg:hidden">
+      <div className="mt-2 hidden md:block lg:hidden">
         <GlobalSearch compact />
       </div>
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 text-[11px] text-white/72 md:hidden">
+      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 text-[11px] text-white/90 lg:hidden">
         {nav.map(it=>{const active=it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);return(
           <Link
-            key={it.href}
+            key={it.href} aria-current={active ? "page" : undefined}
             href={it.href}
-            className={`whitespace-nowrap rounded-full border px-3 py-2 transition ${active?"border-[#ff7a00]/55 bg-[#ff7a00]/20 text-white":"border-white/10 bg-white/5 hover:bg-white/10"}`}
+            className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 py-2 transition ${active?"border-[#ff7a00]/55 bg-[#ff7a00]/20 text-white":"border-white/10 bg-white/5 hover:bg-white/10"}`}
           >
             {t(it.labelKey,it.fallback)}
           </Link>

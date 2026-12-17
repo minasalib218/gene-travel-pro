@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type TouchEvent } from "react";
+import { useMemo, useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { Check, ChevronLeft, ChevronRight, MapPin, Plane, X, Bookmark } from "lucide-react";
@@ -63,7 +63,7 @@ function Photo({
   small?: boolean;
 }) {
   const [failed, setFailed] = useState<string[]>([]);
-  const image = [src, backup, READY_PLAN_IMAGE_FALLBACK].find(
+  const image = [src, backup, hero ? READY_PLAN_IMAGE_FALLBACK : undefined].find(
     (url) => url && /^(https:\/\/|\/[^/])/.test(url) && !failed.includes(url),
   );
   if (!image) return null;
@@ -71,7 +71,7 @@ function Photo({
     image.startsWith("https://") && !image.startsWith("https://res.cloudinary.com/trw9psan/image/upload/");
   return (
     <Image
-      unoptimized={remote}
+      unoptimized={remote || /\.jfif$/i.test(image)}
       referrerPolicy="no-referrer"
       src={image}
       loader={image.startsWith("https://res.cloudinary.com/trw9psan/image/upload/") ?
@@ -101,7 +101,7 @@ function Experience({
   trackView = true,
 }: Props) {
   const { hero, days, journeyOverview: overview } = content;
-  const hotels = staysFor(days);
+  const hotels = useMemo(() => staysFor(days), [days]);
   const [state, setState] = useState<Session>({
     choices: emptyChoices,
     pending: [],
@@ -120,7 +120,26 @@ function Experience({
   const early = useRef<Partial<Session>>({});
   const queue = useRef(Promise.resolve());
   const url = "/api/ready-plans/" + encodeURIComponent(slug) + "/choices";
-  const sessionKey = (scope: string) => "gene.ready.v1:" + planId + ":" + scope;
+  const sessionKey = useCallback((scope: string) => "gene.ready.v1:" + planId + ":" + scope, [planId]);
+  const persist = useCallback((updated: Session, saveChoices: boolean) => {
+    const { scope } = updated;
+    try {
+      sessionStorage.setItem(sessionKey(scope), JSON.stringify(updated));
+    } catch {}
+    if (!saveChoices || scope === "guest") return;
+    queue.current = queue.current
+      .then(async () => {
+        const res = await fetch(url, {
+          method: "PUT",
+          headers: { "Content-Type": "application/json", "x-viewer": scope },
+          body: JSON.stringify(updated.choices),
+          keepalive: true,
+        });
+        if (!res.ok) throw Error();
+        setWarning("");
+      })
+      .catch(() => setWarning("Changes saved in this tab only. Please sign in again to sync."));
+  }, [sessionKey, url]);
   useEffect(() => {
     if (!trackView) return;
     const abort = new AbortController();
@@ -163,7 +182,7 @@ function Experience({
     }
     void restore();
     return () => abort.abort();
-  }, [planId, url, trackView, days]);
+  }, [planId, url, trackView, days, hotels, persist, sessionKey]);
   const { choices, pending, day: index, expanded, scope } = state;
   const day = days[index];
   const canBook = (id: string) => bookableItemIds.includes(id);
@@ -177,7 +196,7 @@ function Experience({
   const dayPhoto = (d: typeof day) =>
     [d?.heroImage, d?.previewImage, cover].find((url) => scenic(url) && !url?.startsWith("https://commons."));
   const heroPhoto = scenic(cover) || days.map(dayPhoto).find(Boolean) || cover;
-  const backdrop = (d: typeof day) => dayPhoto(d) || heroPhoto;
+
   const selected = day?.timelineItems.filter((i) => i.type !== "flight" && !hotelArrival(i)) || [];
   const alternatives = (i: Activity) =>
     day.suggestions.filter((s) => eligible(i, s) && !Object.values(choices.swaps).includes(s.id));
@@ -192,25 +211,6 @@ function Experience({
       return;
     }
     persist(updated, !!patch.choices);
-  }
-  function persist(updated: Session, saveChoices: boolean) {
-    const { scope } = updated;
-    try {
-      sessionStorage.setItem(sessionKey(scope), JSON.stringify(updated));
-    } catch {}
-    if (!saveChoices || scope === "guest") return;
-    queue.current = queue.current
-      .then(async () => {
-        const res = await fetch(url, {
-          method: "PUT",
-          headers: { "Content-Type": "application/json", "x-viewer": scope },
-          body: JSON.stringify(updated.choices),
-          keepalive: true,
-        });
-        if (!res.ok) throw Error();
-        setWarning("");
-      })
-      .catch(() => setWarning("Changes saved in this tab only. Please sign in again to sync."));
   }
   function book(key: string) {
     if (!canBook(key)) return null;
@@ -363,7 +363,7 @@ function Experience({
                         })
                       }
                     >
-                      <Photo src={item.imageUrl || backdrop(d)} backup={heroPhoto} />
+                      <Photo src={item.imageUrl} />
                       <span className={styles.hotelLabel}>
                         {checkin ? d.destinationLabel + " · Check in" : item.title}
                       </span>
@@ -462,8 +462,7 @@ function Experience({
                       {item.time && <p className={styles.time}>{item.time}</p>}
                       <article className={styles.card}>
                         <Photo
-                          src={(alt ? scenic(alt.imageUrl) : item.imageUrl) || backdrop(day)}
-                          backup={heroPhoto}
+                          src={alt ? alt.imageUrl : item.imageUrl}
                         />
                         <div className={styles.caption}>
                           <h4>{title}</h4>
@@ -512,7 +511,7 @@ function Experience({
                   <div className={styles.rail} tabIndex={0} aria-label="Daily alternatives">
                     {available.map((s) => (
                       <article key={s.id} className={styles.small}>
-                        <Photo small src={scenic(s.imageUrl) || backdrop(day)} backup={heroPhoto} />
+                        <Photo small src={s.imageUrl} />
                         <div className={styles.caption}>
                           <h4>{s.title}</h4>
                           {useful(s.matchReason) && (
