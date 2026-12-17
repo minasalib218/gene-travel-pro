@@ -91,7 +91,7 @@ export function publicItinerary<T>(content: T, cover: string): T {
     if (key === "publicHtml") return undefined; // unused editor snapshot with broken embedded images
     const backup = key === "imageUrl" && this?.type ? "" : cover;
     return typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
-      ? publicImage(value, backup) : value;
+      && (value.startsWith(source) || unavailablePhotos.has(value)) ? publicImage(value, backup) : value;
   }));
 }
 
