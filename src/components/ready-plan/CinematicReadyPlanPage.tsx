@@ -74,6 +74,9 @@ function Photo({
       unoptimized={remote}
       referrerPolicy="no-referrer"
       src={image}
+      loader={image.startsWith("https://res.cloudinary.com/trw9psan/image/upload/") ?
+        ({src, width}) => src.replace("/image/upload/", `/image/upload/c_limit,w_${width},q_auto,f_auto/`) :
+        undefined}
       alt=""
       fill
       priority={hero}

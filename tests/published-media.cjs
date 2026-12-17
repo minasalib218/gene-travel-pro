@@ -2,12 +2,30 @@ const assert = require("node:assert/strict");
 const fs = require("node:fs");
 const ts = require("typescript");
 const photos = require("../src/lib/local-images.json");
+const cdn = require("../src/lib/cdn-images.json");
+const { outputText: cdnCode } = ts.transpileModule(fs.readFileSync("src/lib/cdn-image.ts", "utf8"), {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
+});
+const helpers = {};
+new Function("exports", "require", cdnCode)(helpers, () => cdn);
+assert.equal(helpers.cdnImage("/images/missing.jpg"), undefined);
+for (const [path, target] of Object.entries(cdn)) {
+  const data = fs.readFileSync("media-archive" + path);
+  const hash = require("node:crypto").createHash("md5").update(data).digest("hex");
+  const url = new URL(target);
+  assert.equal(url.origin, "https://res.cloudinary.com");
+  assert.ok(url.pathname.startsWith("/trw9psan/image/upload/"));
+  assert.ok(url.pathname.includes("/gene-travel/static/" + hash + "."));
+  assert.equal(helpers.cdnImage(path), target);
+}
+console.log("Verified Cloudinary archive", Object.keys(cdn).length);
 const source = fs.readFileSync("src/lib/published-media.ts", "utf8");
 const { outputText } = ts.transpileModule(source, {
   compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
 });
 const mod = {};
 new Function("exports", "require", outputText)(mod, (id) => {
+  if (id === "./cdn-image") return helpers;
   if (id === "./local-images.json") return photos;
   assert.equal(id, "next/cache");
   return { unstable_cache: (fn) => fn };
@@ -22,9 +40,9 @@ const item = { imageUrl: url, deeplink: "https://example.org" };
 assert.deepEqual(online.publicItinerary([item], "/backup"), [item]);
 assert.equal(offline.publicItinerary([item], "/backup")[0].deeplink, item.deeplink);
 for (const [key, path] of Object.entries(photos)) {
-  assert.ok(fs.existsSync("public" + path), path);
+  assert.ok(cdn[path] || fs.existsSync("public" + path), path);
   for (const resolver of [online, offline]) {
-    assert.equal(decodeURIComponent(resolver.publicImage(root + key)), path);
+    assert.equal(decodeURIComponent(resolver.publicImage(root + key)), cdn[path] || path);
   }
 }
 console.log("Validated local photos", Object.keys(photos).length);
