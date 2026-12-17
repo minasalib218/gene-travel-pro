@@ -1,7 +1,8 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { User } from "lucide-react";
+import ui from "./home/listings.module.css";
+import { Search, User } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import LanguageMenu from "@/components/i18n/LanguageMenu";
 import GeneLogo from "@/components/brand/GeneLogo";
@@ -13,9 +14,34 @@ const nav=[
   {href:"/destinations",labelKey:"nav.destinations",fallback:"Destinations"},
   {href:"/pricing",labelKey:"nav.pricing",fallback:"Pricing"}
 ];
-export default function Navbar(){
+export default function Navbar({ compact = false }: { compact?: boolean } = {}){
   const pathname=usePathname();
   const { t } = useLanguage();
+  if (compact) {
+    const links = [...nav.slice(0, 4), {href:"/events",labelKey:"nav.events",fallback:"Events"}, nav[4]];
+    return (
+      <header className={ui.header}>
+        <div className={ui.bar}>
+          <Link href="/" className={ui.logo}><GeneLogo imageClassName="h-auto w-[148px]" priority /></Link>
+          <nav aria-label="Main" className={ui.links}>
+            {links.map(item => (
+              <Link key={item.href} href={item.href} prefetch={false} aria-current={pathname === item.href ? "page" : undefined}>
+                {t(item.labelKey, item.fallback)}
+              </Link>
+            ))}
+          </nav>
+          <div className={ui.tools}>
+            <details className={ui.search}>
+              <summary aria-label="Search"><Search size={18} /></summary>
+              <div><GlobalSearch compact /></div>
+            </details>
+            <Link href="/profile" aria-label={t("nav.profile","Profile")}><User size={19}/></Link>
+            <LanguageMenu embedded />
+          </div>
+        </div>
+      </header>
+    );
+  }
   return(<header className="fixed top-0 left-0 right-0 z-30 pointer-events-none">
     <nav className="pointer-events-auto mx-3 mt-3 max-w-6xl rounded-[28px] bg-black/50 px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:mx-auto sm:mt-4 sm:rounded-full sm:px-6">
       <div className="flex items-center justify-between gap-3">
