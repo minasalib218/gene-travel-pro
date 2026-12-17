@@ -103,7 +103,7 @@ export default function ProfileSidebarNav({
 
       <div className="mt-auto border-t border-white/8 px-3 pb-5 pt-4">
         <Link
-          href="/api/auth/logout"
+          prefetch={false} href="/api/auth/logout"
           className="flex items-center gap-3 rounded-xl px-4 py-2.5 text-sm text-white/82 transition hover:bg-white/[0.06] hover:text-white"
         >
           <LogOut className="h-5 w-5 shrink-0" />

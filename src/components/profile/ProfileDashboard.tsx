@@ -567,7 +567,7 @@ export default function ProfileDashboard({ data }: Props) {
                       <div className="mt-2 font-semibold capitalize text-white">{profile?.authProvider || "Email"}</div>
                     </div>
                   </div>
-                  <Link href="/api/auth/logout" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/16 px-5 text-sm font-semibold text-white/86 transition hover:border-[#ff7a00]/45 hover:text-white">
+                  <Link prefetch={false} href="/api/auth/logout" className="inline-flex min-h-11 items-center justify-center rounded-full border border-white/16 px-5 text-sm font-semibold text-white/86 transition hover:border-[#ff7a00]/45 hover:text-white">
                     Log out securely
                   </Link>
                 </div>

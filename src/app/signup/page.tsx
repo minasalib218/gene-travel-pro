@@ -4,7 +4,6 @@ import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useSearchParams } from "next/navigation";
-import { COUNTRIES } from "@/lib/countries";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { trackAnalyticsEvent, trackLead } from "@/lib/analytics";
 import GeneLogo from "@/components/brand/GeneLogo";
@@ -16,10 +15,6 @@ function cn(...classes: Array<string | false | undefined | null>) {
   return classes.filter(Boolean).join(" ");
 }
 
-function isValidPhone(phone: string) {
-  const cleaned = phone.replace(/\s+/g, "");
-  return /^\d{6,14}$/.test(cleaned);
-}
 
 function isValidEmail(email: string) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(email.trim());
@@ -60,8 +55,6 @@ function SignUpPageContent() {
 
   const [fullName, setFullName] = useState("");
   const [email, setEmail] = useState("");
-  const [countryCode, setCountryCode] = useState("+20");
-  const [phone, setPhone] = useState("");
   const [birthDate, setBirthDate] = useState("");
   const [password, setPassword] = useState("");
   const [confirm, setConfirm] = useState("");
@@ -74,7 +67,6 @@ function SignUpPageContent() {
   useEffect(() => {
     setFullName("");
     setEmail("");
-    setPhone("");
     setBirthDate("");
     setPassword("");
     setConfirm("");
@@ -94,7 +86,6 @@ function SignUpPageContent() {
     return { ...result, label: t("signup.password.strong", "Strong") };
   }, [password, t]);
 
-  const fullPhone = `${countryCode}${phone.replace(/\s+/g, "")}`;
 
   const errors = useMemo(() => {
     const e: Record<string, string> = {};
@@ -105,8 +96,6 @@ function SignUpPageContent() {
     if (!email.trim()) e.email = "Email is required.";
     else if (!isValidEmail(email)) e.email = "Use a valid email address.";
 
-    if (!phone.trim()) e.phone = "Phone number is required.";
-    else if (!isValidPhone(phone)) e.phone = "Enter a valid phone number.";
 
     if (!birthDate) e.birthDate = "Birth date is required.";
 
@@ -119,7 +108,7 @@ function SignUpPageContent() {
     if (!agreedToPolicies) e.agreement = "You need to agree to the terms, privacy policy, and refund policy.";
 
     return e;
-  }, [fullName, email, phone, birthDate, password, confirm, agreedToPolicies]);
+  }, [fullName, email, birthDate, password, confirm, agreedToPolicies]);
 
   const canSubmit = Object.keys(errors).length === 0;
 
@@ -128,7 +117,6 @@ function SignUpPageContent() {
     setTouched({
       fullName: true,
       email: true,
-      phone: true,
       birthDate: true,
       password: true,
       confirm: true,
@@ -154,7 +142,6 @@ function SignUpPageContent() {
         body: JSON.stringify({
           fullName,
           email: email.trim().toLowerCase(),
-          phone: fullPhone,
           birthDate,
           password,
           confirm,
@@ -167,26 +154,10 @@ function SignUpPageContent() {
         return;
       }
 
-      const signInResponse = await fetch("/api/auth/session", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          email: email.trim().toLowerCase(),
-          password,
-        }),
-      });
-
-      const signInData = await signInResponse.json().catch(() => ({}));
-      if (!signInResponse.ok) {
-        setErrorTop(signInData?.error || "Could not sign in after account creation.");
-        return;
-      }
-
-      trackAnalyticsEvent("signup_completed", {
-        source: paymentSuccess ? "payment_success_signup" : "signup_page",
-        next,
-      });
-      window.location.replace(`/auth/complete?next=${encodeURIComponent(next)}`);
+      trackAnalyticsEvent("signup_completed", { source: "signup_page", next });
+      window.location.replace("/signin?verify=" + (data.verificationSent ? "sent" : "retry") + "&next=" + encodeURIComponent(next));
+    } catch {
+      setErrorTop("Registration could not be completed. Please retry.");
     } finally {
       setLoading(false);
     }
@@ -273,6 +244,7 @@ function SignUpPageContent() {
             </div>
           ) : null}
 
+          {process.env.NEXT_PUBLIC_ENABLE_LEGACY_GOOGLE === "true" && <>
           <button
             type="button"
             onClick={signUpWithGoogle}
@@ -286,6 +258,7 @@ function SignUpPageContent() {
             <span className="h-px flex-1 bg-white/10" />or create with email<span className="h-px flex-1 bg-white/10" />
           </div>
 
+          </>}
           <form onSubmit={onSubmit} autoComplete="off" className="space-y-4">
             <input type="text" name="gene-fake-user" autoComplete="username" className="hidden" tabIndex={-1} />
             <input type="password" name="gene-fake-pass" autoComplete="new-password" className="hidden" tabIndex={-1} />
@@ -313,48 +286,6 @@ function SignUpPageContent() {
               autoCapitalize="none"
               spellCheck={false}
             />
-
-            <div>
-              <label className="block text-xs uppercase tracking-[0.22em] text-white/55">
-                {t("signup.phone", "Phone number")}
-              </label>
-              <div
-                className={cn(
-                  "mt-2 grid grid-cols-[180px_1fr] rounded-2xl border bg-white/5 backdrop-blur-xl",
-                  touched.phone && errors.phone ? "border-red-500/40" : "border-white/10",
-                )}
-              >
-                <select
-                  value={countryCode}
-                  onChange={(e) => setCountryCode(e.target.value)}
-                  className="rounded-l-2xl border-r border-white/10 bg-transparent px-3 py-3 text-sm text-white/90 outline-none"
-                >
-                  {COUNTRIES.map((country) => (
-                    <option
-                      key={`${country.code}-${country.dialCode}`}
-                      value={country.dialCode}
-                      className="bg-[#111]"
-                    >
-                      {country.flag} {country.name} ({country.dialCode})
-                    </option>
-                  ))}
-                </select>
-                <input
-                  name="gene-signup-phone"
-                  placeholder="Phone number"
-                  value={phone}
-                  onChange={(e) => setPhone(e.target.value)}
-                  onBlur={() => setTouched((p) => ({ ...p, phone: true }))}
-                  className="w-full bg-transparent px-4 py-3 text-sm text-white/90 outline-none"
-                  autoComplete="off"
-                  data-form-type="other"
-                  data-lpignore="true"
-                />
-              </div>
-              {touched.phone && errors.phone ? (
-                <div className="mt-2 text-xs text-red-200">{errors.phone}</div>
-              ) : null}
-            </div>
 
             <div>
               <label className="block text-xs uppercase tracking-[0.22em] text-white/55">

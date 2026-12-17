@@ -1,3 +1,4 @@
+import { customerCookie } from "@/lib/auth/customerFirebase";
 import { adminCookie } from "@/lib/admin/adminSession";
 import { NextResponse } from "next/server";
 import { createServerClient } from "@supabase/ssr";
@@ -7,6 +8,7 @@ import { recordUserActivity } from "@/lib/customer-activity";
 async function logout(req: Request) {
   const base = new URL(req.url);
   const res = NextResponse.redirect(new URL("/signin", base));
+  res.cookies.set(customerCookie, "", {httpOnly:true,secure:true,sameSite:"lax",path:"/",maxAge:0});
   res.cookies.set(adminCookie, "", {httpOnly:true,secure:true,sameSite:"strict",path:"/",maxAge:0});
   const supabaseUrl = getSupabaseUrl();
   const supabaseAnonKey = getSupabaseAnonKey();
