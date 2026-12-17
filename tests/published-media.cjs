@@ -1,0 +1,30 @@
+const assert = require("node:assert/strict");
+const fs = require("node:fs");
+const ts = require("typescript");
+const photos = require("../src/lib/local-images.json");
+const source = fs.readFileSync("src/lib/published-media.ts", "utf8");
+const { outputText } = ts.transpileModule(source, {
+  compilerOptions: { module: ts.ModuleKind.CommonJS, esModuleInterop: true, target: ts.ScriptTarget.ES2022 },
+});
+const mod = {};
+new Function("exports", "require", outputText)(mod, (id) => {
+  if (id === "./local-images.json") return photos;
+  assert.equal(id, "next/cache");
+  return { unstable_cache: (fn) => fn };
+});
+const root = "https://igqsznadqigliqpxjtez.supabase.co/storage/v1/object/public/";
+const url = root + "ready-plans/2026/8/510e6498-fe94-4cbc-a3d6-36628b45d55c.jpg";
+const online = mod.resolveMedia(true);
+const offline = mod.resolveMedia(false);
+assert.equal(online.publicImage(url), url);
+assert.match(offline.publicImage(url), /^\/travel-art\//);
+const item = { imageUrl: url, deeplink: "https://example.org" };
+assert.deepEqual(online.publicItinerary([item], "/backup"), [item]);
+assert.equal(offline.publicItinerary([item], "/backup")[0].deeplink, item.deeplink);
+for (const [key, path] of Object.entries(photos)) {
+  assert.ok(fs.existsSync("public" + path), path);
+  for (const resolver of [online, offline]) {
+    assert.equal(decodeURIComponent(resolver.publicImage(root + key)), path);
+  }
+}
+console.log("Validated local photos", Object.keys(photos).length);

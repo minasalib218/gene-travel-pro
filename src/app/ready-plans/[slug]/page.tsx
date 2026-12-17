@@ -1,4 +1,4 @@
-import { publicImage, publicItinerary } from "@/lib/published-media";
+import { publishedMedia } from "@/lib/published-media";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db/client";
@@ -95,6 +95,7 @@ const getPublishedReadyPlan = unstable_cache(
 );
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const { publicImage } = await publishedMedia();
   const plan = await getPublishedReadyPlan(params.slug);
 
   if (!plan || plan.status !== "PUBLISHED") {
@@ -126,6 +127,7 @@ export default async function ReadyPlanDetailPage({
 }: {
   params: { slug: string };
 }) {
+  const { publicImage, publicItinerary } = await publishedMedia();
   const plan = await getPublishedReadyPlan(params.slug);
 
   if (!plan || plan.status !== "PUBLISHED") return notFound();

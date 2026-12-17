@@ -1,4 +1,4 @@
-import { publicListing } from "@/lib/published-media";
+import { publishedMedia } from "@/lib/published-media";
 import Link from "next/link";
 import { MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
@@ -18,6 +18,7 @@ export const metadata = buildSeoMetadata({
 });
 
 export default async function DestinationsPage() {
+  const { publicListing } = await publishedMedia();
   let cards: Array<{
     title: string;
     country: string;
