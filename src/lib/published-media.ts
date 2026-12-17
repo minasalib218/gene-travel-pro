@@ -1,6 +1,11 @@
-import localPhotos from "./ready-plan-local-images.json";
+import { unstable_cache } from "next/cache";
+import localPhotos from "./local-images.json";
 // Public rendering only. Keep the CMS originals intact for future recovery.
 const mirrors: Record<string,string> = {
+  "1d4be7b3-a5f8-4646-b7b9-0e0ff656354f.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506942/gene-travel/destinations/2edb5cf4-06ce-4b74-98b9-bbfc6f3b7aa7.jpg",
+  "fee077ba-c77e-4d47-a28a-e365420e7c0c.webp": "https://res.cloudinary.com/trw9psan/image/upload/v1797506825/gene-travel/destinations/2f07823f-503e-4568-b0a6-a5f616d25789.webp",
+  "99f1625e-b299-44ca-beec-1e840e8f8107.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506835/gene-travel/ready-plans/0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg",
+  "69b73303-8af7-498c-bac2-f8eaf32cb794.webp": "https://res.cloudinary.com/trw9psan/image/upload/v1797506825/gene-travel/destinations/2f07823f-503e-4568-b0a6-a5f616d25789.webp",
   "0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506835/gene-travel/ready-plans/0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg",
   "510e6498-fe94-4cbc-a3d6-36628b45d55c.jpg": "/travel-art/philippines-chocolate-hills-island-blues-el-nido-lagoons",
   "837694ea-c47e-4bef-9c15-b81c44df07ff.jpg": "/travel-art/vietnam-golden-coast-lantern-nights-phu-quoc-blue",
@@ -78,27 +83,6 @@ const unavailablePhotos = new Set([
   "https://commons.wikimedia.org/wiki/Special:FilePath/Sanur%20Beach%20Bali%20Indonesia.jpg?width=1280"
 ]);
 
-export function publicImage(url?: string | null, backup = fallback): string {
-  if (!url || unavailablePhotos.has(url)) return backup;
-  if (!url.startsWith(source)) return url;
-  const filename = url.split(/[?#]/)[0].split("/").pop() || "";
-  if(Object.prototype.hasOwnProperty.call(localPhotos,filename)){
-    return localPhotos[filename as keyof typeof localPhotos].split("/").map(encodeURIComponent).join("/");
-  }
-  return Object.prototype.hasOwnProperty.call(mirrors, filename) ? mirrors[filename] : backup;
-}
-
-// Resolve nested gallery photos before itineraries are sent to the browser.
-// Preserve booking URLs, identifiers and text.
-export function publicItinerary<T>(content: T, cover: string): T {
-  return JSON.parse(JSON.stringify(content, function (key, value) {
-    if (key === "publicHtml") return undefined; // unused editor snapshot with broken embedded images
-    const backup = key === "imageUrl" && this?.type ? "" : cover;
-    return typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
-      && (value.startsWith(source) || unavailablePhotos.has(value)) ? publicImage(value, backup) : value;
-  }));
-}
-
 const descriptions: Record<string,string> = {
   "relaxed-discovery-costa-tropical-its-golden-treasures": "Explore Spain’s Costa Tropical at a slower pace, from the beaches of Almuñécar to the whitewashed villages tucked into Granada’s hills.",
   "vietnam": "Plan an 11-day luxury journey through Vietnam with time for local food, historic streets and the quiet waterways beyond the cities.",
@@ -143,13 +127,57 @@ const descriptions: Record<string,string> = {
   "6-days-surfing-with-lessons-and-stay-package": "Build your surfing skills over six days with lessons and accommodation in one package. Check the stay details and plan your time on the water."
 };
 
-export function publicListing<T extends {slug:string;title:string;imageUrl:string;iconUrl:string;description:string}>(record:T): T {
-  const generic = /^A cinematic (destination card|event highlight)\b/i.test(record.description);
-  const summary = Object.prototype.hasOwnProperty.call(descriptions,record.slug) ? descriptions[record.slug] : undefined;
-  return {
-    ...record,
-    imageUrl: publicImage(record.imageUrl),
-    iconUrl: publicImage(record.iconUrl, ""),
-    description: generic ? summary || `Explore ${record.title} with Gene Travel. Review trip details, availability and booking options.` : record.description,
-  };
+
+// A quota lock affects all public buckets. Check one known object without
+// downloading the photo or asking every visitor to retry every missing file.
+const storageOnline = unstable_cache(async () => {
+  try {
+    const response = await fetch(source + "destinations/2026/10/2f07823f-503e-4568-b0a6-a5f616d25789.webp", {
+      method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(2500),
+    });
+    return response.ok && response.headers.get("content-type")?.startsWith("image/") === true;
+  } catch {
+    return false;
+  }
+}, ["public-photo-storage-v1"], { revalidate: 900 });
+
+export async function publishedMedia() {
+  return resolveMedia(await storageOnline());
+}
+
+export function resolveMedia(online: boolean) {
+  function publicImage(url?: string | null, backup = fallback): string {
+    if (!url || unavailablePhotos.has(url)) return backup;
+    if (!url.startsWith(source)) return url;
+    const filename = url.split(/[?#]/)[0].split("/").pop() || "";
+    if(Object.prototype.hasOwnProperty.call(localPhotos,filename)){
+      return localPhotos[filename as keyof typeof localPhotos].split("/").map(encodeURIComponent).join("/");
+    }
+    const mirror = Object.prototype.hasOwnProperty.call(mirrors, filename) ? mirrors[filename] : undefined;
+    if (mirror?.startsWith("https://")) return mirror;
+    return online ? url : mirror || backup;
+  }
+
+  // Resolve nested gallery photos before itineraries are sent to the browser.
+  // Preserve booking URLs, identifiers and text.
+  function publicItinerary<T>(content: T, cover: string): T {
+    return JSON.parse(JSON.stringify(content, function (key, value) {
+      if (key === "publicHtml") return undefined; // unused editor snapshot with broken embedded images
+      const backup = key === "imageUrl" && this?.type ? "" : cover;
+      return typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
+        && (value.startsWith(source) || unavailablePhotos.has(value)) ? publicImage(value, backup) : value;
+    }));
+  }
+
+  function publicListing<T extends {slug:string;title:string;imageUrl:string;iconUrl:string;description:string}>(record:T): T {
+    const generic = /^A cinematic (destination card|event highlight)\b/i.test(record.description);
+    const summary = Object.prototype.hasOwnProperty.call(descriptions,record.slug) ? descriptions[record.slug] : undefined;
+    return {
+      ...record,
+      imageUrl: publicImage(record.imageUrl),
+      iconUrl: publicImage(record.iconUrl, ""),
+      description: generic ? summary || `Explore ${record.title} with Gene Travel. Review trip details, availability and booking options.` : record.description,
+    };
+  }
+  return { publicImage, publicListing, publicItinerary };
 }

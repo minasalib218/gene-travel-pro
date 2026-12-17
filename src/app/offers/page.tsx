@@ -1,4 +1,4 @@
-import { publicListing } from "@/lib/published-media";
+import { publishedMedia } from "@/lib/published-media";
 import { Tag } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import CollectionShowcasePage from "@/components/home/CollectionShowcasePage";
@@ -17,6 +17,7 @@ export const metadata = buildSeoMetadata({
 });
 
 export default async function OffersPage() {
+  const { publicListing } = await publishedMedia();
   let cards: Array<{
     title: string;
     location: string;

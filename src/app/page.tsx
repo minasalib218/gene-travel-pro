@@ -1,4 +1,4 @@
-import { publicListing, publicImage } from "@/lib/published-media";
+import { publishedMedia } from "@/lib/published-media";
 import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import { prisma } from "@/lib/db/client";
 import HomeHeroClient, { type HomeSlide } from "@/components/home/HomeHeroClient";
@@ -53,6 +53,7 @@ const fallbackSlides: HomeSlide[] = [
 export const revalidate = 60;
 
 export default async function HomePage() {
+  const { publicListing, publicImage } = await publishedMedia();
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   let slides = fallbackSlides;

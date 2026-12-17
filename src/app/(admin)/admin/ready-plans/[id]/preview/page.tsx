@@ -1,4 +1,4 @@
-import { publicImage, publicItinerary } from "@/lib/published-media";
+import { publishedMedia } from "@/lib/published-media";
 import { notFound } from "next/navigation";
 import { prisma } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
@@ -24,6 +24,7 @@ export default async function ReadyPlanCustomerPreviewPage({
 }: {
   params: { id: string };
 }) {
+  const { publicImage, publicItinerary } = await publishedMedia();
   const admin = await requireAdmin();
   if (!admin.ok) return notFound();
 

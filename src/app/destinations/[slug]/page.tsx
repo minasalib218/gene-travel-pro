@@ -1,4 +1,4 @@
-import { publicListing } from "@/lib/published-media";
+import { publishedMedia } from "@/lib/published-media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -14,6 +14,7 @@ async function getPublishedDestination(slug: string) {
 }
 
 export async function generateMetadata({ params }: { params: { slug: string } }) {
+  const { publicListing } = await publishedMedia();
   const row = await getPublishedDestination(params.slug);
   if (!row) {
     return buildSeoMetadata({
@@ -34,6 +35,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 }
 
 export default async function DestinationDetailPage({ params }: { params: { slug: string } }) {
+  const { publicListing } = await publishedMedia();
   const row = await getPublishedDestination(params.slug);
   if (!row) return notFound();
   const destination = publicListing(parseDestinationRecord(row as any));
