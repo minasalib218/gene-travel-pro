@@ -1,3 +1,4 @@
+import { suggestionLink } from "@/lib/ready-plan-booking";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
@@ -93,7 +94,7 @@ function toDayRecords(content: ReadyPlanContent) {
           peopleCount: item.duration || null,
           statusLabel: item.matchScore || null,
           categoryLabel: item.category || null,
-          affiliateUrl: null,
+          affiliateUrl: suggestionLink(item) || null,
           buttonLabel: BOOK_NOW_LABEL,
           sortOrder: day.timelineItems.length + suggestionIndex,
         })),
@@ -235,7 +236,7 @@ async function preserveExistingItemFields(planId: string, data: Record<string, u
           itemRecords: {
             orderBy: { sortOrder: "asc" },
             select: {
-              affiliateUrl: true,
+              title: true, type: true, affiliateUrl: true,
               imageUrl: true,
             },
           },
@@ -252,13 +253,14 @@ async function preserveExistingItemFields(planId: string, data: Record<string, u
   const daysJson = Array.isArray(data.daysJson) ? (data.daysJson as any[]) : [];
 
   dayRecords.forEach((dayRecord, dayIndex) => {
-    const existingItems = Array.isArray(existingDays[dayIndex]?.itemRecords) ? existingDays[dayIndex].itemRecords : [];
+    const existingItems = existingDays.find((d: any) => d.dayNumber === dayRecord.dayNumber)?.itemRecords ?? [];
     const createdItems = Array.isArray(dayRecord?.itemRecords?.create) ? dayRecord.itemRecords.create : [];
     const contentItems = Array.isArray(content?.days?.[dayIndex]?.timelineItems) ? content.days[dayIndex].timelineItems : [];
     const jsonItems = Array.isArray(daysJson?.[dayIndex]?.items) ? daysJson[dayIndex].items : [];
 
     createdItems.forEach((item, itemIndex) => {
-      const oldItem = existingItems[itemIndex];
+      const matches = existingItems.filter((old: any) => old.type === item.type && old.title === item.title);
+      const oldItem = matches.length === 1 ? matches[0] : null;
       if (!oldItem) return;
 
       if (!hasText(item.affiliateUrl) && hasText(oldItem.affiliateUrl)) {
@@ -365,6 +367,24 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
   }
   if (!plan) return NextResponse.json({ ok: false, code: "NOT_FOUND" }, { status: 404 });
 
+  // Some older plans stored suggestion links only in relational rows.
+  const content = (plan as { contentJson?: ReadyPlanContent }).contentJson;
+  if (Array.isArray(content?.days) && await tableExists("ready_plan_items")) {
+    const records = await prisma.readyPlanDay.findMany({
+      where: { readyPlanId: params.id },
+      select: { dayNumber: true, itemRecords: {
+        where: { type: "suggestion" }, select: { title: true, affiliateUrl: true },
+      } },
+    });
+    for (const day of content.days) {
+      const rows = records.find(d => d.dayNumber === day.dayNumber)?.itemRecords ?? [];
+      for (const item of day.suggestions ?? []) {
+        if (item.affiliateUrl !== undefined || suggestionLink(item)) continue;
+        const matches = rows.filter(row => row.title === item.title && row.affiliateUrl);
+        if (matches.length === 1) item.affiliateUrl = matches[0].affiliateUrl ?? undefined;
+      }
+    }
+  }
   return NextResponse.json({ ok: true, plan });
 }
 

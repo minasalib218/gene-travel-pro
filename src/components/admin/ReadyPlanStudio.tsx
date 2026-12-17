@@ -1156,6 +1156,9 @@ export default function ReadyPlanStudio({ mode, planId }: StudioProps) {
                         />
                       </div>
 
+                      {(item.type==="hotel" || /check[ -]?in/i.test(item.title)) && <label>Stay length in nights (blank for automatic)
+                        <input type="number" min={1} step={1} className={softInputClass} value={item.stayNights??""} onChange={e=>patchTimelineItem(item.id,{stayNights:Number(e.target.value)||undefined})}/>
+                      </label>}
                       <div className="grid gap-2 2xl:grid-cols-[minmax(180px,1fr)_150px]">
                         <div className="space-y-1">
                           <div className="text-[11px] font-semibold uppercase tracking-[0.18em] text-[#6a4830]">
@@ -1398,10 +1401,16 @@ export default function ReadyPlanStudio({ mode, planId }: StudioProps) {
                   />
                   <input
                     className={softInputClass}
-                    value={primarySuggestion?.duration ?? ""}
+                    value={primarySuggestion?.affiliateUrl ?? (/^https?:/i.test(primarySuggestion?.duration || "") ? primarySuggestion?.duration : "")}
                     placeholder="Add Affiliate Link"
-                    onChange={(e) => primarySuggestion && patchSuggestion(primarySuggestion.id, { duration: e.target.value })}
+                    onChange={(e) => primarySuggestion && patchSuggestion(primarySuggestion.id, { affiliateUrl: e.target.value })}
                   />
+                  {primarySuggestion && <label className="col-span-2">Replaces activity
+                    <select className={softInputClass} value={primarySuggestion.replaceItemId||""} onChange={e=>patchSuggestion(primarySuggestion.id,{replaceItemId:e.target.value})}>
+                    <option value="">Choose an eligible activity on this day</option>
+                    {activeDay?.timelineItems.filter(i=>i.type==="activity"&&!/check[ -]?(in|out)/i.test(i.title)).map(i=><option key={i.id} value={i.id}>{i.title}</option>)}
+                    </select>
+                  </label>}
                 </div>
               </div>
 

@@ -1,3 +1,4 @@
+import { suggestionLink } from "@/lib/ready-plan-booking";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
@@ -117,7 +118,7 @@ function toDayRecords(content: ReadyPlanContent) {
           peopleCount: item.duration || null,
           statusLabel: item.matchScore || null,
           categoryLabel: item.category || null,
-          affiliateUrl: null,
+          affiliateUrl: suggestionLink(item) || null,
           buttonLabel: BOOK_NOW_LABEL,
           sortOrder: day.timelineItems.length + suggestionIndex,
         })),

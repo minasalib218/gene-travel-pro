@@ -29,7 +29,7 @@ const getPublishedReadyPlan = unstable_cache(
                       orderBy: { sortOrder: "asc" as const },
                       select: {
                         id: true,
-                        affiliateUrl: true,
+                        affiliateUrl: true, title:true, type:true,
                         buttonLabel: true,
                         sortOrder: true,
                       },
@@ -87,7 +87,7 @@ const getPublishedReadyPlan = unstable_cache(
 
     return plan;
   },
-  ["published-ready-plan-detail-v2"],
+  ["published-ready-plan-detail-v3"],
   {
     revalidate: 900,
     tags: ["published-ready-plans"],
@@ -176,7 +176,7 @@ export default async function ReadyPlanDetailPage({
         planId={plan.id}
         slug={plan.slug}
         content={content}
-        bookableItemIds={bookableItems.ids}
+        country={(plan as any).country} currency={plan.currency} bookableItemIds={bookableItems.ids}
         bookableItemRecordIds={bookableItems.recordIdsByContentId}
       />
     </>
