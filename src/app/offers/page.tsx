@@ -1,3 +1,4 @@
+import { publicListing } from "@/lib/published-media";
 import { Tag } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import CollectionShowcasePage from "@/components/home/CollectionShowcasePage";
@@ -38,7 +39,7 @@ export default async function OffersPage() {
     );
 
     cards = deals
-      .map((row) => parseOfferLiveRecord(row as any))
+      .map((row) => publicListing(parseOfferLiveRecord(row as any)))
       .map((offer) => ({
         title: offer.title,
         location: [offer.location, offer.country].filter(Boolean).join(", "),

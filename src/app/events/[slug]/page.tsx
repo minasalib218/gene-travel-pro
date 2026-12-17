@@ -1,3 +1,4 @@
+import { publicListing } from "@/lib/published-media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -37,7 +38,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     });
   }
 
-  const event = parseEventLiveRecord(row as any);
+  const event = publicListing(parseEventLiveRecord(row as any));
   return buildSeoMetadata({
     title: event.title,
     description: event.description,
@@ -49,7 +50,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function EventDetailPage({ params }: { params: { slug: string } }) {
   const row = await getPublishedEvent(params.slug);
   if (!row) return notFound();
-  const event = parseEventLiveRecord(row as any);
+  const event = publicListing(parseEventLiveRecord(row as any));
   const bookingHref = event.affiliateLink ? `/api/affiliate/redirect?type=event&id=${encodeURIComponent(event.id)}` : null;
 
   return (

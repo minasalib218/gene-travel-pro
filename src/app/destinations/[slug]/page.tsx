@@ -1,3 +1,4 @@
+import { publicListing } from "@/lib/published-media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     });
   }
 
-  const destination = parseDestinationRecord(row as any);
+  const destination = publicListing(parseDestinationRecord(row as any));
   return buildSeoMetadata({
     title: destination.title,
     description: destination.description,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function DestinationDetailPage({ params }: { params: { slug: string } }) {
   const row = await getPublishedDestination(params.slug);
   if (!row) return notFound();
-  const destination = parseDestinationRecord(row as any);
+  const destination = publicListing(parseDestinationRecord(row as any));
   const bookingHref = destination.affiliateLink
     ? `/api/affiliate/redirect?type=destination&id=${encodeURIComponent(destination.id)}`
     : null;
@@ -60,7 +61,7 @@ export default async function DestinationDetailPage({ params }: { params: { slug
           "@type": "TouristDestination",
           name: destination.title,
           description: destination.description,
-          image: destination.imageUrl,
+          image: new URL(destination.imageUrl, SITE_URL).href,
           url: `${SITE_URL}/destinations/${destination.slug}`,
         })}
       />

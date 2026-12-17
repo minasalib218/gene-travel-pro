@@ -1,3 +1,4 @@
+import { publicImage, publicItinerary } from "@/lib/published-media";
 import { notFound } from "next/navigation";
 import { unstable_cache } from "next/cache";
 import { prisma } from "@/lib/db/client";
@@ -116,7 +117,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
       summary: (plan as any).summary,
     }),
     path: `/ready-plans/${plan.slug}`,
-    image: plan.heroImage || plan.coverImage,
+    image: publicImage(plan.heroImage || plan.coverImage),
   });
 }
 
@@ -143,7 +144,10 @@ export default async function ReadyPlanDetailPage({
     contentJson: (plan as any).contentJson,
   });
   const bookableItems = getReadyPlanBookableItems(rawContent, (plan as any).dayRecords);
-  const content = sanitizeReadyPlanContentForPublic(rawContent);
+  const content = publicItinerary(
+    sanitizeReadyPlanContentForPublic(rawContent),
+    publicImage(plan.heroImage || plan.coverImage)
+  );
 
   return (
     <>

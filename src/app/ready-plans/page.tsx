@@ -1,3 +1,4 @@
+import { publicImage } from "@/lib/published-media";
 import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import Navbar from "@/components/Navbar";
 import LocalizedText from "@/components/i18n/LocalizedText";
@@ -78,7 +79,7 @@ export default async function ReadyPlansPage() {
                   href={`/ready-plans/${encodeURIComponent(String(plan.slug ?? plan.id))}`}
                   title={plan.title}
                   subtitle={`${plan.destination} | ${Number(plan.daysCount ?? 0)} days`}
-                  imageUrl={plan.heroImage || plan.coverImage || undefined}
+                  imageUrl={publicImage(plan.heroImage || plan.coverImage)}
                   rightMeta={
                     <div className="rounded-full border border-white/10 bg-black/30 px-3 py-1 text-xs text-white/70">
                       {plan.priceFrom ? `From ${plan.priceFrom} ${plan.currency}` : "Open"}

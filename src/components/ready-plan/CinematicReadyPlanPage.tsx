@@ -62,6 +62,16 @@ function itemIcon(type: ReadyPlanTimelineItem["type"]) {
   return Waves;
 }
 
+function ActivityImage({item, className}: {item: ReadyPlanTimelineItem; className: string}) {
+  if (item.imageUrl) return <Img src={item.imageUrl} alt={item.title} className={className} />;
+  const Icon = itemIcon(item.type);
+  return (
+    <div aria-hidden="true" className={className + " flex items-center justify-center bg-gradient-to-br from-[#163d4b] to-[#176c73] text-[#ffe2b4]"}>
+      <Icon className="h-2/5 w-2/5" strokeWidth={1.4} />
+    </div>
+  );
+}
+
 function overviewIcon(label: string) {
   if (label === "Starting Point") return MapPin;
   if (label === "Destinations") return ImageIcon;
@@ -968,7 +978,7 @@ function MobileTimelineItem({
   return (
     <div className="grid h-[132px] grid-cols-[96px_minmax(0,1fr)] overflow-hidden rounded-[12px] border border-black/8 bg-white/78 text-[#1f1f1f] shadow-[0_8px_24px_rgba(0,0,0,0.08)] min-[390px]:h-[128px] min-[390px]:grid-cols-[112px_minmax(0,1fr)] min-[430px]:grid-cols-[120px_minmax(0,1fr)] min-[520px]:h-[120px] min-[520px]:grid-cols-[180px_minmax(0,1fr)]">
       <div className="relative h-full w-full shrink-0">
-        <Img src={item.imageUrl} alt={item.title} className="h-full w-full object-cover" />
+        <ActivityImage item={item} className="h-full w-full object-cover" />
         <span className="absolute right-[-14px] top-1/2 z-10 flex h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#ff7a00] shadow-[0_8px_18px_rgba(0,0,0,0.14)] min-[390px]:right-[-16px] min-[390px]:h-10 min-[390px]:w-10 min-[520px]:right-[-18px] min-[520px]:h-12 min-[520px]:w-12">
           <Icon size={20} className="min-[390px]:h-[22px] min-[390px]:w-[22px] min-[520px]:h-6 min-[520px]:w-6" />
         </span>
@@ -1080,7 +1090,7 @@ function MobileOverlaySheet({
 
         {overlay === "gallery" ? (
           <div className="mt-4 grid gap-3">
-            {[activeDay.heroImage, activeDay.story.imageUrl, ...activeDay.timelineItems.map((item) => item.imageUrl)].filter(Boolean).slice(0, 6).map((src, index) => (
+            {[activeDay.heroImage, activeDay.story.imageUrl, ...activeDay.timelineItems.map((item) => item.imageUrl)].filter((url, index, urls) => Boolean(url) && urls.indexOf(url) === index).slice(0, 6).map((src, index) => (
               <Img key={`${src}-${index}`} src={src} alt={`${activeDay.title} gallery ${index + 1}`} className="h-44 w-full rounded-[12px] object-cover" />
             ))}
           </div>
@@ -1144,7 +1154,7 @@ function TimelinePlanCard({
   const body = (
     <div className="grid gap-0 overflow-hidden rounded-[12px] border border-black/8 bg-white/75 shadow-[0_10px_34px_rgba(0,0,0,0.06)] md:min-h-[120px] md:grid-cols-[160px_minmax(0,1fr)_128px] md:items-stretch">
       <div className="relative overflow-visible">
-        <Img src={item.imageUrl} alt={item.title} className={ITEM_IMAGE_CLASS} />
+        <ActivityImage item={item} className={ITEM_IMAGE_CLASS} />
         <span className="absolute left-[136px] top-1/2 z-10 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#ff7a00] shadow-[0_8px_20px_rgba(0,0,0,0.12)]">
           <Icon size={24} />
         </span>

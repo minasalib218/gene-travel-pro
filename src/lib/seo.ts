@@ -39,7 +39,11 @@ export function buildSeoMetadata({
   const cleanTitle = title.includes("| Gene") ? trimText(title, 62) : trimText(`${title} | Gene`, 62);
   const cleanDescription = trimText(description, 158);
   const canonical = absoluteUrl(path);
-  const ogImage = absoluteImageUrl(image);
+  // Serve a JPEG to social crawlers even when the original is AVIF or WebP.
+  const ogImage = absoluteImageUrl(image).replace(
+    /^https:\/\/res\.cloudinary\.com\/trw9psan\/image\/upload\/(?=v\d+\/)/,
+    "https://res.cloudinary.com/trw9psan/image/upload/c_limit,w_1200,q_auto:good,f_jpg/"
+  );
 
   return {
     title: cleanTitle,
