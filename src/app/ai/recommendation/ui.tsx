@@ -2,7 +2,6 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
-import { useRouter } from "next/navigation";
 import {
   ArrowLeftRight,
   ArrowRight,
@@ -1148,7 +1147,6 @@ function ConfirmationModal({
 }
 
 export default function RecommendationWorkspace({ planId, planInput, recommendation, hiddenGems = [] }: Props) {
-  const router = useRouter();
   const planGenerationTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const inputs = useMemo(() => toTripInput(planInput), [planInput]);
   const groups = useMemo(() => buildGroups(inputs, recommendation, hiddenGems), [hiddenGems, inputs, recommendation]);
@@ -1596,8 +1594,6 @@ export default function RecommendationWorkspace({ planId, planInput, recommendat
           : "Gene is shaping the journey around your budget, style, and timing."),
     };
   }, [currentSelected.activities, currentSelected.flight, currentSelected.hiddenGems, currentSelected.hotel, currentSelected.restaurant, currentStop, selectedTripStyle]);
-  const activeFilter = "Best for your choice";
-  const previewReady = true;
   const stopChipData = perStopSections.map((stop) => ({
     ...stop,
     imageUrl: stop.hotels[0]?.imageUrl || stop.activities[0]?.imageUrl || stop.hiddenGems[0]?.imageUrl || stop.restaurants[0]?.imageUrl || "/recommendation-bg.jpg",
@@ -1662,7 +1658,6 @@ export default function RecommendationWorkspace({ planId, planInput, recommendat
       : upgradePanel?.kind === "flight"
         ? groups.flights.find((item) => item.id === upgradePanel.itemId) || currentStop?.flights.find((item) => item.id === upgradePanel.itemId) || null
         : null;
-  const upgradeTargetHotel = upgradePanel?.kind === "hotel" ? (upgradeTargetItem as HotelRecommendation | null) : null;
   const flightItems = currentStop ? getSectionItems(currentStop, "flights") : [];
   const hotelItems = currentStop ? getSectionItems(currentStop, "stays") : [];
   const activityItems = currentStop ? getSectionItems(currentStop, "activities") : [];

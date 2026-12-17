@@ -258,7 +258,6 @@ export default function CinematicReadyPlanPage({
         planId={planId}
         setActiveDayIndex={setActiveDayIndex}
         setStoryOpen={setStoryOpen}
-        slug={slug}
       />
 
       <div className="hidden lg:block">
@@ -723,7 +722,6 @@ function MobileReadyPlanView({
   planId,
   setActiveDayIndex,
   setStoryOpen,
-  slug,
 }: {
   activeDay: ReadyPlanContent["days"][number];
   activeDayIndex: number;
@@ -737,7 +735,6 @@ function MobileReadyPlanView({
   planId?: string;
   setActiveDayIndex: (value: number | ((current: number) => number)) => void;
   setStoryOpen: (value: boolean) => void;
-  slug: string;
 }) {
   const [overlay, setOverlay] = useState<MobileOverlay>(null);
   const lastDay = activeDayIndex >= days.length - 1;

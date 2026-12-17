@@ -116,7 +116,7 @@ function buildPracticalSummary(day: DayPlan) {
   return items.join(", ");
 }
 
-function buildTripTitle(plannerInput: UserTripInput, itinerary: DayPlan[]) {
+function buildTripTitle(plannerInput: UserTripInput, _itinerary: DayPlan[]) {
   const destinations = plannerInput.destinations?.length
     ? plannerInput.destinations.map((item) => item.city)
     : [plannerInput.destination];

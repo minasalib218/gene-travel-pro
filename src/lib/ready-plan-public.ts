@@ -1,7 +1,6 @@
 import {
   buildDefaultReadyPlanContent,
   type ReadyPlanContent,
-  type ReadyPlanDayContent,
   type ReadyPlanSuggestion,
   type ReadyPlanTimelineItem,
 } from "@/lib/ready-plan-content";

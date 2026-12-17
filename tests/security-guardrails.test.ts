@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
 import path from "node:path";
 
 const root = process.cwd();
@@ -27,13 +27,11 @@ assert.equal(
   "Unsafe Prisma raw query helpers must not be used.",
 );
 
-for (const route of [
-  "src/app/api/dev/grant-pass/route.ts",
-  "src/app/api/dev/make-me-admin/route.ts",
-]) {
-  const source = read(route);
-  assert.match(source, /process\.env\.NODE_ENV === "production"/, `${route} must be disabled in production.`);
-  assert.doesNotMatch(source, /message:\s*e\?\.message|message:\s*error\.message/, `${route} must not return raw errors.`);
+for (const route of ["dev/grant-pass", "dev/make-me-admin", "debug-db", "plans"]) {
+  for (const ext of ["ts", "tsx", "js", "jsx"]) {
+    assert.equal(existsSync(path.join(root, "src/app/api", route, "route." + ext)), false,
+      `Removed development or mock API must stay absent: ${route}`);
+  }
 }
 
 const webhook = read("src/lib/payment/webhookHandlers.ts");
@@ -83,11 +81,6 @@ const controlCentrePage = read("src/app/profile/control-centre/page.tsx");
 assert.match(controlCentrePage, /isControlCentreFeatureEnabled\("controlCentre"\)/, "Control Centre UI must remain feature-gated.");
 assert.match(controlCentrePage, /auth\.getUser\(\)/, "Control Centre UI must verify the authenticated user server-side.");
 assert.match(controlCentrePage, /listCustomerControlCentreTrips\(data\.user\.id\)/, "Control Centre data must be scoped to the authenticated user.");
-
-const debugDb = read("src/app/api/debug-db/route.ts");
-assert.match(debugDb, /NODE_ENV === "production"/, "The database diagnostic must be disabled in production.");
-assert.match(debugDb, /requireAdmin\(\)/, "The local database diagnostic must require an admin.");
-assert.doesNotMatch(debugDb, /hostname|username|masked|pathname/, "The database diagnostic must not expose connection metadata.");
 
 const recommendationPage = read("src/app/ai/recommendation/page.tsx");
 assert.match(recommendationPage, /auth\.getUser\(\)/, "Recommendation pages must resolve the authenticated user server-side.");

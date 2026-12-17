@@ -1,6 +1,5 @@
 import Image from "next/image";
 import Link from "next/link";
-import { cookies, headers } from "next/headers";
 import { redirect } from "next/navigation";
 import Navbar from "@/components/Navbar";
 import { getPlanRules } from "@/lib/credits/planRules";
@@ -228,29 +227,6 @@ type ProfileResponse = {
   activityEvents?: ActivityRecord[];
   paymentHistory?: PaymentHistoryRecord[];
 };
-
-function buildCookieHeader() {
-  const store = cookies();
-  const all = store.getAll();
-  return all.map((c) => `${c.name}=${c.value}`).join("; ");
-}
-
-function getRequestOrigin() {
-  const headerStore = headers();
-  const forwardedProto = headerStore.get("x-forwarded-proto");
-  const host = headerStore.get("x-forwarded-host") || headerStore.get("host");
-  const protocol = forwardedProto || (host?.includes("localhost") ? "http" : "https");
-
-  if (host) {
-    return `${protocol}://${host}`.replace(/\/$/, "");
-  }
-
-  const envOrigin =
-    process.env.NEXT_PUBLIC_SITE_URL?.replace(/\/$/, "") ||
-    process.env.NEXT_PUBLIC_APP_URL?.replace(/\/$/, "");
-
-  return envOrigin || "http://localhost:3000";
-}
 
 async function getProfile(): Promise<ProfileResponse | null> {
   try {

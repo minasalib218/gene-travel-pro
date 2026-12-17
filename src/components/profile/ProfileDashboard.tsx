@@ -198,7 +198,6 @@ export default function ProfileDashboard({ data }: Props) {
   const {
     profile,
     usage,
-    paidTiers = [],
     confirmedTrips = [],
     favoritePlans = [],
     savedReadyPlans = [],
@@ -211,7 +210,6 @@ export default function ProfileDashboard({ data }: Props) {
     creditLedger = [],
     personalizedOffers = [],
     bookingActivity = [],
-    paymentHistory = [],
     notifications = [],
     unreadNotificationsCount = 0,
   } = data;
@@ -221,8 +219,6 @@ export default function ProfileDashboard({ data }: Props) {
   const creditText = usage?.tier === "free" ? "0 / 0" : `${remainingCredits} / ${totalCredits || remainingCredits}`;
   const progress = totalCredits ? (remainingCredits / totalCredits) * 100 : 0;
   const displayTrips = confirmedTrips.slice(0, 2);
-  const favoriteDisplay = (favoritePlans.length ? favoritePlans : savedReadyPlans).slice(0, 4);
-  const paddedFavorites = favoriteDisplay;
   const savedItemCount = favoriteDestinations.length + wishlistItems.length;
   const createPlanHref = "/profile/create-plan";
 

@@ -7,8 +7,6 @@ import { useRouter, useSearchParams } from "next/navigation";
 import {
   AlertTriangle,
   ArrowRight,
-  CalendarDays,
-  Check,
   ChevronDown,
   ChevronLeft,
   ChevronRight,
@@ -420,7 +418,6 @@ function ItemIcon({ type }: { type: DayPlanItem["type"] }) {
 function DayPlanItemCard({
   item,
   dayNumber,
-  totalDays,
   onRemoveItem,
   onUpdateItem,
   onOpenMove,
@@ -836,60 +833,6 @@ export default function DayByDayWorkspace() {
       musicUrl: playlist.url,
     });
     setActiveDay(day.dayNumber);
-  }
-
-  async function copyStory() {
-    if (!cinematicStory) return;
-    const body = [
-      cinematicStory.tripTitle,
-      cinematicStory.intro,
-      ...cinematicStory.days.map(
-        (day) =>
-          `Day ${day.dayNumber} — ${[day.city, day.country].filter(Boolean).join(", ")}\n${day.cinematicTitle}\n${day.storyLine}\n${day.practicalSummary}`,
-      ),
-      cinematicStory.endingLine,
-      cinematicStory.shareCaption,
-    ].join("\n\n");
-
-    try {
-      await navigator.clipboard.writeText(body);
-      setNote("Story copied. You can drop it straight into a share post.");
-    } catch {
-      setNote("Copy was blocked here, but the story is ready to share.");
-    }
-  }
-
-  async function shareStory() {
-    if (!cinematicStory) return;
-    try {
-      if (navigator.share) {
-        await navigator.share({
-          title: cinematicStory.tripTitle,
-          text: cinematicStory.shareCaption,
-        });
-        setNote("Story shared.");
-        return;
-      }
-      await copyStory();
-    } catch {
-      setNote("Share was canceled. Your story is still ready.");
-    }
-  }
-
-  function playStory() {
-    if (!cinematicStory?.days.length) return;
-    let index = 0;
-    const ordered = cinematicStory.days;
-    scrollToDay(ordered[0].dayNumber);
-    const interval = window.setInterval(() => {
-      index += 1;
-      if (index >= ordered.length) {
-        window.clearInterval(interval);
-        return;
-      }
-      scrollToDay(ordered[index].dayNumber);
-    }, 1100);
-    setNote("Playing the trip story through your itinerary.");
   }
 
   function nudgeStoryRow(direction: "left" | "right") {

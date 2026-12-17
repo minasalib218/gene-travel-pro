@@ -4,7 +4,6 @@ import { prisma } from "@/lib/prisma";
 import {
   getCreditsForPlan,
   getPassRule,
-  isPublicPlanType,
   type PublicPlanType,
 } from "@/lib/payment/passRules";
 import { getPlanRules } from "@/lib/credits/planRules";
@@ -71,11 +70,6 @@ type CreateOrUpdatePaymentInput = {
   currency?: string | null;
   status?: PaymentState;
   meta?: Record<string, unknown> | null;
-};
-
-type PrimaryAction = {
-  label: string;
-  href: string;
 };
 
 type PaymentStatusPayload = {
@@ -146,7 +140,7 @@ function detectProvider(headers: Headers, payload: Record<string, unknown>): Pay
   return null;
 }
 
-function detectKind(provider: PaymentProvider, eventType: string): PaymentEventKind {
+function detectKind(_provider: PaymentProvider, eventType: string): PaymentEventKind {
   if (LEMON_SUCCESS_EVENTS.has(eventType)) return "success";
   if (LEMON_FAILED_EVENTS.has(eventType)) return "failed";
   if (LEMON_REFUND_EVENTS.has(eventType)) return "refund";
@@ -443,7 +437,7 @@ async function createCreditLedgerIfMissing(args: {
   });
 }
 
-async function verifyWebhook(provider: PaymentProvider, rawBody: string, headers: Headers) {
+async function verifyWebhook(_provider: PaymentProvider, rawBody: string, headers: Headers) {
   return verifyLemonWebhook(
     rawBody,
     headers.get("x-signature"),

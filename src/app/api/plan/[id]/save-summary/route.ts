@@ -6,7 +6,7 @@ import { createRouteClient } from "@/lib/supabase/server";
 // then this import will work. If not, remove it and use the string fallback below.
 // import { SavedItemKind } from "@prisma/client";
 
-export async function POST(req: NextRequest, { params }: { params: { id: string } }) {
+export async function POST(_req: NextRequest, { params }: { params: { id: string } }) {
   try {
     const planId = params.id;
 
