@@ -1,7 +1,6 @@
 import { publishedMedia } from "@/lib/published-media";
-import { Tag } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import CollectionShowcasePage from "@/components/home/CollectionShowcasePage";
+import CollectionShowcasePage, { type ListingCard } from "@/components/home/CollectionShowcasePage";
 import { prisma } from "@/lib/db/client";
 import { parseOfferLiveRecord } from "@/lib/content/offers-live";
 import { withExistingTable } from "@/lib/prisma-safe";
@@ -18,15 +17,7 @@ export const metadata = buildSeoMetadata({
 
 export default async function OffersPage() {
   const { publicListing } = await publishedMedia();
-  let cards: Array<{
-    title: string;
-    location: string;
-    duration: string;
-    price: string;
-    discount: string;
-    image: string;
-    href: string;
-  }> = [];
+  let cards: ListingCard[] = [];
 
   try {
     const deals = await withExistingTable(
@@ -42,6 +33,7 @@ export default async function OffersPage() {
     cards = deals
       .map((row) => publicListing(parseOfferLiveRecord(row as any)))
       .map((offer) => ({
+        id: offer.id,
         title: offer.title,
         location: [offer.location, offer.country].filter(Boolean).join(", "),
         duration: offer.duration === "Curated travel window" ? "" : offer.duration,
@@ -55,19 +47,14 @@ export default async function OffersPage() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0d131b]">
-      <Navbar />
+    <>
+      <Navbar compact />
       <CollectionShowcasePage
         kind="offers"
-        icon={Tag}
-        label="Offers"
         title="Exclusive offers"
-        description="Limited deals curated for smart travelers."
-        ctaLabel="View All Offers"
-        ctaHref="/offers"
+        description="Browse travel deals by destination and budget."
         cards={cards}
-        emptyMessage="No published offers are available right now."
       />
-    </main>
+    </>
   );
 }

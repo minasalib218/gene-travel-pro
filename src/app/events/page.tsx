@@ -1,7 +1,6 @@
 import { publishedMedia } from "@/lib/published-media";
-import { CalendarDays } from "lucide-react";
 import Navbar from "@/components/Navbar";
-import CollectionShowcasePage from "@/components/home/CollectionShowcasePage";
+import CollectionShowcasePage, { type ListingCard } from "@/components/home/CollectionShowcasePage";
 import { prisma } from "@/lib/db/client";
 import { parseEventLiveRecord } from "@/lib/content/events-live";
 import { withExistingTable } from "@/lib/prisma-safe";
@@ -20,14 +19,7 @@ export default async function EventsPage() {
   const { publicListing } = await publishedMedia();
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
-  let cards: Array<{
-    title: string;
-    category: string;
-    location: string;
-    date: string;
-    image: string;
-    href: string;
-  }> = [];
+  let cards: ListingCard[] = [];
 
   try {
     const deals = await withExistingTable(
@@ -46,10 +38,11 @@ export default async function EventsPage() {
     cards = deals
       .map((row) => publicListing(parseEventLiveRecord(row as any)))
       .map((event) => ({
+        id: event.id,
         title: event.title,
-        category: event.category || "Event",
+        category: event.category === "Event" ? "" : event.category,
         location: [event.location, event.country].filter(Boolean).join(", "),
-        date: event.dateRange || "Seasonal date details",
+        date: /^seasonal (date )?details$/i.test(event.dateRange) ? "" : event.dateRange,
         image: event.imageUrl || "/images/barcelona.jpg",
         href: `/events/${encodeURIComponent(event.slug)}`,
       }));
@@ -58,19 +51,14 @@ export default async function EventsPage() {
   }
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#0d131b]">
-      <Navbar />
+    <>
+      <Navbar compact />
       <CollectionShowcasePage
         kind="events"
-        icon={CalendarDays}
-        label="Events"
         title="Events worth traveling for"
-        description="Discover festivals, concerts, cultural nights, and seasonal moments."
-        ctaLabel="View All Events"
-        ctaHref="/events"
+        description="Explore festivals, shows and experiences around the world."
         cards={cards}
-        emptyMessage="No published events are available right now."
       />
-    </main>
+    </>
   );
 }
