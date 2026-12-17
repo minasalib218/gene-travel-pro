@@ -1,10 +1,17 @@
+import { buildSeoMetadata } from "@/lib/seo";
 import { PolicyPageShell } from "@/components/policy/PolicyPageShell";
+
+export const metadata = buildSeoMetadata({
+  title: "Terms and Conditions",
+  description: "Review the terms for using Gene Travel, including travel planning services, payments, third-party bookings and refunds.",
+  path: "/terms",
+});
 
 export default function TermsPage() {
   return (
     <PolicyPageShell
       eyebrow="Gene Travel Terms"
-      title="Terms and Conditions and Refund Policy for [Gene Website]"
+      title="Terms and Conditions and Refund Policy for Gene Travel"
       updatedAt="09 May 2026"
       sections={[
         {
