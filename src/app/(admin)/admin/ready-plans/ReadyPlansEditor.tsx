@@ -4,23 +4,6 @@ import { useEffect, useMemo, useState, useTransition } from "react";
 
 type PlaceType = "hotel" | "activity" | "transportation" | "airline" | "traveling-place" | "none";
 
-type ReadyPlanDayItemRecord = {
-  time?: string;
-  title?: string;
-  note?: string;
-  type?: string;
-  imageUrl?: string;
-  deeplink?: string;
-};
-
-type ReadyPlanDayRecord = {
-  day?: number;
-  title?: string;
-  theme?: string;
-  imageUrl?: string;
-  items?: ReadyPlanDayItemRecord[];
-};
-
 type ReadyPlanLinkRecord = {
   id?: string;
   kind: string;

@@ -168,7 +168,7 @@ export function buildTravelHappinessSummary(
 }
 
 export function calculateTravelHappinessScore(
-  plannerInput: RecommendationPayload["inputs"],
+  _plannerInput: RecommendationPayload["inputs"],
   payload: RecommendationPayload,
   analysisContext: HappinessContext,
 ): TravelHappinessScore {

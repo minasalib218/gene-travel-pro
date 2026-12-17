@@ -1,6 +1,5 @@
 "use client";
 
-import Image from "next/image";
 import Link from "next/link";
 import { useMemo } from "react";
 import { BarChart3, CalendarRange, CheckCircle2, CreditCard, Headphones, Sparkles } from "lucide-react";

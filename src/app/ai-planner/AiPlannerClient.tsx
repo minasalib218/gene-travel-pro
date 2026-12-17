@@ -25,7 +25,6 @@ import {
   getCountryDepartureOptions,
   searchCitiesByCountry,
   searchCountries,
-  type AirportRecord,
   type CountryRecord,
   type DestinationRecord,
 } from "@/lib/travelCatalog";
@@ -149,29 +148,6 @@ type FormData = {
   };
 };
 
-const travelStyleOptions = [
-  "relaxing",
-  "adventure",
-  "romantic",
-  "luxury",
-  "nature",
-  "city",
-  "shopping",
-  "food",
-  "nightlife",
-  "culture",
-] as const;
-
-const priorityOptions = [
-  "price",
-  "comfort",
-  "experiences",
-  "food",
-  "luxury",
-  "convenience",
-  "uniqueness",
-] as const;
-
 const tripPersonalityOptions = [
   "Luxury",
   "Exploration",
@@ -190,38 +166,6 @@ const energyFatigueSignalOptions = [
   "Kid Fatigue",
   "Elderly Fatigue",
   "Jet Lag Effect",
-] as const;
-
-const amenityOptions = [
-  "pool",
-  "gym",
-  "spa",
-  "kids club",
-  "parking",
-  "sea view",
-] as const;
-
-const interestOptions = [
-  "museums",
-  "beaches",
-  "theme parks",
-  "hiking",
-  "shopping malls",
-  "local markets",
-  "cafes",
-  "fine dining",
-  "boat trips",
-  "desert trips",
-  "photography",
-] as const;
-
-const foodOptions = [
-  "halal",
-  "vegetarian",
-  "vegan",
-  "seafood",
-  "gluten-free",
-  "no pork",
 ] as const;
 
 const steps = [
@@ -625,10 +569,6 @@ export default function AIPlannerPage() {
     [data.trip.destination, data.trip.destinations],
   );
 
-  const cityOptions = useMemo(
-    () => getCountryDepartureOptions(selectedCountryRecord?.countryCode),
-    [selectedCountryRecord],
-  );
   const selectedTravelFromCountryRecord = useMemo(
     () => findCountryRecord(data.trip.travellingFrom.country),
     [data.trip.travellingFrom.country],
@@ -925,16 +865,6 @@ export default function AIPlannerPage() {
       departureCity: destination.city,
     });
     setShowTravelFromCitySuggestions(false);
-  }
-
-  function selectTravelFromAirport(airport: AirportRecord) {
-    updateSection("trip", {
-      travellingFrom: {
-        ...data.trip.travellingFrom,
-        airport: `${airport.name} (${airport.code})`,
-      },
-      preferredAirport: `${airport.name} (${airport.code})`,
-    });
   }
 
   function updateTravelerPassport(index: number, value: Partial<TravelerPassport>) {

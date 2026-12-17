@@ -35,15 +35,6 @@ function withMeta<T extends RecommendationBase>(
   };
 }
 
-function inferProvider(item: RecommendationBase) {
-  const provider = item.provider?.toLowerCase() || item.sourceBadge?.toLowerCase() || "";
-  if (provider.includes("booking")) return "booking" as const;
-  if (provider.includes("viator")) return "viator" as const;
-  if (provider.includes("travelpayouts")) return "travelpayouts" as const;
-  if (provider.includes("amadeus")) return "amadeus" as const;
-  return null;
-}
-
 function resolveSourceUrl(item: RecommendationBase) {
   return normalizeSafeUrl(item.sourceUrl || item.deepLink || item.affiliateUrl || item.bookingReference?.sourceUrl || null);
 }

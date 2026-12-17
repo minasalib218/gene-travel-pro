@@ -17,17 +17,6 @@ function inferAirportCodeFromCountryCity(country?: string | null, city?: string 
   return airport?.code || null;
 }
 
-function inferDestinationAirportCode(payload: PlanInputPayload) {
-  const primaryDestination = payload.trip.destinations?.[0];
-  const city = primaryDestination?.city || payload.trip.destination;
-  const country = primaryDestination?.country || payload.trip.destination;
-  const countryRecord = findCountryRecord(country);
-  const destinationRecord = findDestinationRecord(city) || findDestinationRecord(payload.trip.destination);
-  const countryCode = countryRecord?.countryCode || destinationRecord?.countryCode;
-  const airports = getAirportsByCountryCity(countryCode, destinationRecord?.city || city);
-  return airports[0]?.code || null;
-}
-
 function formatTravelpayoutsDate(value: string) {
   const date = new Date(value);
   if (Number.isNaN(date.getTime())) return null;

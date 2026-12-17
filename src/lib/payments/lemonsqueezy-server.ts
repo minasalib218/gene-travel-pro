@@ -1,5 +1,4 @@
 import { NextResponse } from "next/server";
-import { prisma } from "@/lib/prisma";
 import { createRouteClient } from "@/lib/supabase/server";
 import { createOrUpdatePayment, markPaymentFailed } from "@/lib/payment/paymentHelpers";
 import { isPublicPlanType, type PublicPlanType } from "@/lib/payment/passRules";

@@ -169,7 +169,7 @@ function scorePrice(result: HiddenGemProviderCandidate, rules: HiddenGemRules) {
   return 50;
 }
 
-export async function getHiddenGemCandidates(input: UserTripInput): Promise<HiddenGemProviderCandidate[]> {
+export async function getHiddenGemCandidates(_input: UserTripInput): Promise<HiddenGemProviderCandidate[]> {
   if (!hasAnyProviderKey()) {
     console.info("Hidden Gems API keys missing; using empty provider result set.");
     return [];

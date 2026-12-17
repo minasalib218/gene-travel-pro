@@ -138,7 +138,7 @@ function Card({ children, className = "" }: { children: React.ReactNode; classNa
   return <div className={`rounded-2xl border border-white/10 bg-[#111820]/82 shadow-[0_18px_55px_rgba(0,0,0,.22)] backdrop-blur-xl ${className}`}>{children}</div>;
 }
 
-export default function BookingsRemindersClient({ profile, initialData }: Props) {
+export default function BookingsRemindersClient({ initialData }: Props) {
   const [reminders, setReminders] = useState(initialData.reminders);
   const [month, setMonth] = useState(() => {
     const nextDate = asDate(initialData.trips[0]?.startDate) || new Date();

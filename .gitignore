@@ -21,3 +21,5 @@ public/images/**/*.txt
 .vercel
 .next/
 .vercel/
+
+.codex-*.log
