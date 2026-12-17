@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
-import { uploadAdminImage } from "@/lib/supabase/storage";
+import { uploadAdminImage } from "@/lib/admin/publicImages";
 import { adminImageBucketSchema, imageUploadConstraintsLabel } from "@/lib/content/shared";
 
 export const dynamic = "force-dynamic";
@@ -31,7 +31,7 @@ export async function POST(req: Request) {
         ? `Unsupported image format. Please upload ${imageUploadConstraintsLabel.allowedTypesText}.`
         : code === "IMAGE_TOO_LARGE"
           ? `Image is too large. Please keep it under ${imageUploadConstraintsLabel.maxSizeText}.`
-          : message;
+          : message === "MEDIA_FULL" ? "Image storage is full. Use a Cloudinary URL." : "Upload failed. Try a smaller image or a Cloudinary URL.";
     return NextResponse.json({ ok: false, code, message: friendlyMessage }, { status: 400 });
   }
 }

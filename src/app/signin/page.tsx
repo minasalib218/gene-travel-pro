@@ -31,9 +31,12 @@ function SignInInner() {
   const [password, setPassword] = useState("");
   const [err, setErr] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [notice, setNotice] = useState("");
   const [googleLoading, setGoogleLoading] = useState(false);
 
   useEffect(() => {
+    setNotice(search.get("verify") === "sent" ? "Open the verification link in your email, then sign in here." :
+      search.get("verify") === "retry" ? "Account created. Sign in to request another verification email." : "");
     setEmail("");
     setPassword("");
     const authError = search.get("error");
@@ -79,7 +82,7 @@ function SignInInner() {
         next,
       });
       window.location.replace(`/auth/complete?next=${encodeURIComponent(next)}`);
-    } finally {
+    } catch { setErr("Could not connect. Please retry."); } finally {
       setLoading(false);
     }
   }
@@ -152,19 +155,33 @@ function SignInInner() {
               </div>
             </div>
             <Link
-              href="/signup"
+              href={"/signup?next=" + encodeURIComponent(next)}
               className="text-xs text-[#ffbf82] transition hover:text-white"
             >
               {t("signin.newHere", "New here? Create your account")}
             </Link>
           </div>
 
+          {notice && <p role="status" className="my-4 text-sm text-amber-100">{notice}</p>}
+          <p className="my-4 text-sm text-white/75">Use your Firebase email and password. Returning from the original site? Register with the same email and verify it to reconnect your trips.</p>
+          <button type="button" className="mb-4 text-sm text-orange-200 underline" onClick={async () => {
+            if (!email.trim()) { setErr("Enter your email first."); return; }
+            setErr(null);
+            try {
+              const { initializeApp, getApps } = await import("firebase/app");
+              const { getAuth, sendPasswordResetEmail } = await import("firebase/auth");
+              const app = getApps()[0] || initializeApp({apiKey:process.env.NEXT_PUBLIC_FIREBASE_API_KEY,appId:process.env.NEXT_PUBLIC_FIREBASE_APP_ID,projectId:"gene-48cbd",authDomain:"gene-48cbd.firebaseapp.com"});
+              await sendPasswordResetEmail(getAuth(app),email.trim());
+              setNotice("If an account exists, check your inbox and spam folder for the reset link.");
+            } catch { setErr("Could not request a reset. Check your email and try later."); }
+          }}>Forgot password?</button>
           {err ? (
             <div className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
               {err}
             </div>
           ) : null}
 
+          {process.env.NEXT_PUBLIC_ENABLE_LEGACY_GOOGLE === "true" && <>
           <button
             type="button"
             onClick={signInWithGoogle}
@@ -178,6 +195,7 @@ function SignInInner() {
             <span className="h-px flex-1 bg-white/10" />or use email<span className="h-px flex-1 bg-white/10" />
           </div>
 
+          </>}
           <form onSubmit={onSubmit} autoComplete="on" className="space-y-4">
             <div>
               <label className="block text-xs uppercase tracking-[0.22em] text-white/55">

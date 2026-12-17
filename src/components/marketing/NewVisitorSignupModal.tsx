@@ -112,6 +112,8 @@ export default function NewVisitorSignupModal() {
       timer = window.setTimeout(async () => {
         if (cancelled || document.visibilityState !== "visible") return;
         try {
+          const signedIn = await fetch("/api/auth/session", {cache:"no-store"});
+          if (cancelled || signedIn.status === 204) return;
           const { data } = await getSupabaseBrowserClient().auth.getSession();
           if (cancelled || data.session) return;
         } catch {

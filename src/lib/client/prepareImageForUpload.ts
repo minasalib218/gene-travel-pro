@@ -59,7 +59,7 @@ export async function prepareImageForUpload(file: File): Promise<PreparedImageRe
     return { file, wasOptimized: false };
   }
 
-  const shouldOptimize = file.size > 1.5 * 1024 * 1024;
+  const shouldOptimize = file.size > imageUploadConstraints.maxBytes;
   if (!shouldOptimize && file.size <= imageUploadConstraints.maxBytes) {
     return { file, wasOptimized: false };
   }

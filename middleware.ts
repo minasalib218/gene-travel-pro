@@ -1,9 +1,16 @@
+import { customerCookie, verifiedCustomer } from "@/lib/auth/customerFirebase";
 import { adminCookie, readAdminSession } from "@/lib/admin/adminSession";
 import { NextResponse, type NextRequest } from "next/server";
 import { createServerClient } from "@supabase/ssr";
 import { getSupabaseAnonKey, getSupabaseUrl } from "@/lib/env";
 
 async function getAuthState(req: NextRequest, res: NextResponse, includeAdminRole = false) {
+  const token = req.cookies.get(customerCookie)?.value;
+  if (token && !includeAdminRole) {
+    const user = await verifiedCustomer(token).catch(() => null);
+    if (!user) res.cookies.set(customerCookie,"",{secure:true,httpOnly:true,path:"/",maxAge:0});
+    return {configured:true as const,user,isAdmin:false};
+  }
   const supabaseUrl = getSupabaseUrl();
   const supabaseAnonKey = getSupabaseAnonKey();
 
@@ -71,6 +78,7 @@ export async function middleware(req: NextRequest) {
 
   if (!isAdminRoute && !needsUserAuth && !isSignInRoute) return res;
 
+  if (needsUserAuth && await readAdminSession(req.cookies.get(adminCookie)?.value)) return res;
   if (isAdminRoute) {
     if (pathname === "/admin/login") return res;
     if (await readAdminSession(req.cookies.get(adminCookie)?.value)) return res;

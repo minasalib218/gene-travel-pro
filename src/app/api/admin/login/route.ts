@@ -45,6 +45,7 @@ export async function POST(req: Request) {
     const id = await activeAdmin(account.email.toLowerCase(), null);
     if (!id) return fail("This verified email has no active Gene Travel admin role.",403);
     const res = NextResponse.json({ok:true,next:"/admin"},{headers:{"Cache-Control":"no-store"}});
+    res.cookies.set("__Host-gene-traveler","",{httpOnly:true,secure:true,path:"/",maxAge:0});
     res.cookies.set(adminCookie, await issueAdminSession(id), {
       httpOnly:true, secure:true, sameSite:"strict", path:"/", maxAge:lifetime
     });
