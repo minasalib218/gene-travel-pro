@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useMemo, useRef, useState, type MouseEvent } from "react";
+import { displayPrice, headline } from "@/lib/card-copy";
 import Image from "next/image";
 import Link from "next/link";
 import {
@@ -21,6 +22,7 @@ import { getDestinationTripStyleLabel, type DestinationTripStyleValue } from "@/
 import GeneLogo from "@/components/brand/GeneLogo";
 
 export type HomeSlide = {
+  meta?: string;
   id?: string;
   title: string;
   subtitle: string;
@@ -316,10 +318,10 @@ export default function HomeHeroClient({
       return offerCards.slice(0, 3).map((card) => ({
         id: card.id,
         title: card.title,
-        location: card.subtitle || "Curated destination",
-        duration: card.duration || "Curated travel window",
-        price: card.startingPrice || "Custom pricing",
-        discount: card.discountBadge || "Limited offer",
+        location: card.subtitle || "",
+        duration: card.duration === "Curated travel window" ? "" : card.duration || "",
+        price: card.startingPrice && card.startingPrice !== "Custom pricing" ? card.startingPrice : "",
+        discount: card.discountBadge && card.discountBadge !== "Limited offer" ? card.discountBadge : "",
         image: card.image,
         href: card.href,
       }));
@@ -343,8 +345,9 @@ export default function HomeHeroClient({
   }, [eventCards]);
 
   useEffect(() => {
+    const timers = timeoutsRef.current;
     return () => {
-      timeoutsRef.current.forEach((timeoutId) => window.clearTimeout(timeoutId));
+      timers.forEach((timeoutId) => window.clearTimeout(timeoutId));
     };
   }, []);
 
@@ -414,7 +417,7 @@ export default function HomeHeroClient({
               quality={75}
               className="object-cover transition-all duration-700"
             />
-            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(58,74,84,0.88)_0%,rgba(71,87,96,0.55)_38%,rgba(45,53,59,0.55)_100%)]" />
+            <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(32,48,58,0.91)_0%,rgba(45,61,70,0.65)_38%,rgba(45,53,59,0.55)_100%)]" />
             <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom,rgba(255,255,255,0.13),transparent_38%)]" />
             <div className="absolute inset-x-0 bottom-0 h-40 bg-[linear-gradient(180deg,rgba(245,240,232,0)_0%,rgba(245,240,232,0.94)_82%,#f5f0e8_100%)] md:hidden" />
           </div>
@@ -426,8 +429,9 @@ export default function HomeHeroClient({
               </div>
 
               <div className="hidden items-center gap-6 lg:flex">
-                <nav className="flex items-center gap-5 text-[10px] uppercase tracking-[0.22em] text-white/78">
+                <nav className="flex items-center gap-3 xl:gap-5 text-[10px] uppercase tracking-[0.10em] xl:tracking-[0.18em] text-white/78">
                   <HeroNavLink href="/" active>{t("nav.home","Home")}</HeroNavLink>
+                  <HeroNavLink href="/ready-plans">{t("nav.readyPlans","Ready Plans")}</HeroNavLink>
                   <HeroNavLink href="/offers">{t("nav.offers","Offers")}</HeroNavLink>
                   <HeroNavLink href="/destinations">{t("nav.destinations","Destinations")}</HeroNavLink>
                   <HeroNavLink href="/signin?entry=home">{t("nav.login","Login")}</HeroNavLink>
@@ -462,7 +466,7 @@ export default function HomeHeroClient({
               </div>
             </header>
 
-            <div className="mt-4 flex items-center gap-2 md:hidden">
+            <div className="mt-4 flex items-center gap-2 lg:hidden">
               <button
                 type="button"
                 onClick={() => setSearchOpen((value) => !value)}
@@ -481,6 +485,7 @@ export default function HomeHeroClient({
               <div className="flex h-9 items-center rounded-full border border-white/15 bg-white/10 px-2 text-white/85 md:backdrop-blur-md">
                 <LanguageMenu embedded />
               </div>
+              <Link href="/ready-plans" className="ms-auto inline-flex min-h-11 items-center rounded-full border border-white/30 bg-black/20 px-3 text-xs font-semibold">{t("nav.readyPlans","Ready Plans")}</Link>
             </div>
 
             <div
@@ -506,7 +511,7 @@ export default function HomeHeroClient({
                       prefetch={false} href={card.href}
                       className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 transition hover:bg-white/10"
                     >
-                      <div className="text-sm font-semibold text-white">{card.title}</div>
+                      <div className="text-sm font-semibold text-white">{headline(card.title)}</div>
                       <div className="mt-1 text-xs text-white/58">{card.subtitle}</div>
                     </Link>
                   ))}
@@ -522,28 +527,25 @@ export default function HomeHeroClient({
             <div className="mt-6 grid gap-5 md:mt-12 md:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] md:items-end md:gap-6 lg:min-h-[520px] lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch lg:gap-10">
               <div
                 key={`text-${activeSlide.title}`}
-                className="flex min-h-[300px] max-w-[250px] flex-col justify-end animate-[textReveal_850ms_ease] md:min-h-[340px] md:max-w-[320px] lg:min-h-[390px] lg:max-w-[420px]"
+                className="flex min-h-[300px] min-w-0 flex-col justify-end animate-[textReveal_850ms_ease] [text-shadow:0_2px_12px_#0009] md:min-h-[340px] lg:min-h-[390px] lg:max-w-[460px]"
               >
                 <div className="h-[3px] w-8 bg-white/85 transition-all duration-700" />
-                <div className="mt-6 text-[13px] text-white/80 md:mt-8 md:text-sm">{activeSlide.eyebrow}</div>
-                <h1 className="mt-2 text-[44px] font-semibold uppercase leading-[0.9] tracking-tight md:mt-3 md:text-[50px] lg:text-6xl">
-                  {activeSlide.title}
+                <h1 className="mt-4 text-[36px] font-semibold leading-[1.06] tracking-tight sm:text-[40px] md:text-[48px] lg:text-[56px]">
+                  {t("home.hero.message","Find the trip that feels like you.")}
                 </h1>
-                <p className="mt-3 max-w-[15rem] text-[12px] leading-[1.6] text-white/68 md:mt-4 md:max-w-[20rem] md:text-[13px] md:leading-6 lg:mt-5 lg:max-w-[30rem] lg:text-sm lg:leading-7">{activeSlide.note}</p>
-                <p className="mt-2 max-w-[15rem] text-[12px] leading-[1.6] text-white/52 md:mt-3 md:max-w-[20rem] md:text-[11px] md:leading-5 lg:max-w-[30rem] lg:text-xs lg:leading-6">{activeSlide.subtitle}</p>
-                <div className="mt-2 text-[10px] uppercase tracking-[0.22em] text-[#f1bf55] md:mt-3 md:text-[11px]">
-                  {activeSlide.price}
+                <p className="mt-3 max-w-md text-base leading-6 text-white/95">
+                  {t("home.hero.description","Discover handpicked travel plans and customize your next escape around your style.")}
+                </p>
+                <div className="mt-4 text-xl font-semibold leading-tight" title={activeSlide.title}>{headline(activeSlide.title)}</div>
+                <div className="mt-1 text-sm text-white/95">
+                  {[activeSlide.eyebrow, activeSlide.meta, activeSlide.price].filter(Boolean).join(" · ")}
                 </div>
-
-                <div className="mt-6 flex flex-wrap items-center gap-2.5 md:mt-8 md:gap-4">
-                  <button className="flex h-9 w-9 items-center justify-center rounded-full bg-[#efb33a] text-sm text-white transition duration-500 hover:shadow-[0_0_20px_rgba(239,179,58,0.45)] md:h-9 md:w-9">
-                    +
-                  </button>
-                  <Link
-                    prefetch={false} href={activeSlide.href}
-                    className="rounded-full border border-white/40 px-[18px] py-2.5 text-[11px] uppercase tracking-[0.08em] text-white transition hover:bg-white/10 md:px-5 md:py-2 md:text-[10px] md:tracking-[0.2em]"
-                  >
-                    {t("home.hero.discover","Discover Location")}
+                <div className="mt-5 flex flex-wrap items-center gap-2">
+                  <Link prefetch={false} href={activeSlide.href} className="inline-flex min-h-12 items-center justify-center rounded-full bg-[#efb33a] px-3 text-[13px] font-semibold text-[#231907] transition hover:bg-[#ffc963] [text-shadow:none]">
+                    {t("home.hero.discover","View Ready Plan")}
+                  </Link>
+                  <Link prefetch={false} href="/ready-plans" className="inline-flex min-h-12 items-center justify-center rounded-full border border-white/60 bg-black/25 px-3 text-[13px] font-semibold text-white transition hover:bg-white/10">
+                    {t("home.hero.explore","Explore Ready Plans")}
                   </Link>
                 </div>
               </div>
@@ -566,7 +568,7 @@ export default function HomeHeroClient({
                         })
                       }
                       onMouseEnter={() => handleCardHover(card.title)}
-                      className="group relative flex h-[188px] min-w-[128px] snap-start overflow-hidden rounded-[14px] border border-white/10 bg-black/20 shadow-[0_18px_40px_rgba(0,0,0,0.26)] transition-[border-color,box-shadow,filter] duration-700 ease-out hover:border-white/20 hover:shadow-[0_24px_56px_rgba(0,0,0,0.34)] md:h-[230px] md:min-w-[152px] lg:h-[270px] lg:min-w-[150px] lg:flex-1 md:rounded-[14px]"
+                      className="group relative flex h-[188px] min-w-[128px] snap-start overflow-hidden rounded-[14px] border border-white/10 bg-black/20 shadow-[0_18px_40px_rgba(0,0,0,0.26)] transition-[border-color,box-shadow,filter] duration-700 ease-out hover:border-white/20 hover:shadow-[0_24px_56px_rgba(0,0,0,0.34)] md:h-[230px] md:min-w-[152px] lg:h-[270px] lg:min-w-0 lg:flex-1 md:rounded-[14px]"
                       style={getCardMotion(index)}
                     >
                       <Image
@@ -579,14 +581,9 @@ export default function HomeHeroClient({
                       {card.id ? (
                         <HomeFavoriteButton item={{ kind: "ready_plan", id: card.id, title: card.title, subtitle: card.eyebrow, image: card.image, href: card.href }} />
                       ) : null}
-                      <div className="absolute left-3 right-16 top-3 truncate rounded-full border border-[#ff7a00]/55 bg-[#ff7a00]/25 px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_0_18px_rgba(255,122,0,0.28)] backdrop-blur-md md:left-4 md:right-[4.75rem] md:top-4 md:text-[9px]">
-                        Original
-                      </div>
-                      <div className="absolute inset-x-0 bottom-0 p-3 md:p-4">
-                        <div className="text-[8px] text-white/72 md:text-[9px]">{card.eyebrow}</div>
-                        <div className="mt-2 text-[16px] font-semibold uppercase leading-[0.92] text-white md:text-[20px] lg:mt-3 lg:text-[24px]">
-                          {card.title}
-                        </div>
+                      <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 pt-7 md:p-4 md:pt-7" title={card.title}>
+                        <div className="line-clamp-2 text-base font-semibold leading-tight text-white md:text-xl">{headline(card.title, 28)}</div>
+                        <div className="mt-1 line-clamp-2 text-xs text-white/90">{card.meta || card.eyebrow}</div>
                       </div>
                     </Link>
                   ))}
@@ -597,14 +594,14 @@ export default function HomeHeroClient({
             <div className="mt-4 flex flex-col gap-4 md:mt-10 md:flex-row md:items-center md:justify-between">
               <div className="flex items-center gap-3">
                 <button
-                  onClick={() => move(-1)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 text-white/82 transition duration-500 hover:bg-white/10 md:h-12 md:w-12"
+                  aria-label="Previous trip" onClick={() => move(-1)}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-black/25 text-white transition duration-500 hover:bg-white/10 md:h-12 md:w-12"
                 >
                   <ChevronLeft size={16} />
                 </button>
                 <button
-                  onClick={() => move(1)}
-                  className="flex h-9 w-9 items-center justify-center rounded-full border border-white/35 text-white/82 transition duration-500 hover:bg-white/10 md:h-12 md:w-12"
+                  aria-label="Next trip" onClick={() => move(1)}
+                  className="flex h-11 w-11 items-center justify-center rounded-full border border-white/55 bg-black/25 text-white transition duration-500 hover:bg-white/10 md:h-12 md:w-12"
                 >
                   <ChevronRight size={16} />
                 </button>
@@ -1168,7 +1165,7 @@ function DestinationCard({ card }: { card: DestinationFeatureCard }) {
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(10,12,14,0.02)_5%,rgba(9,10,12,0.88)_100%)]" />
       <HomeFavoriteButton item={{ kind: "destination", id: card.id, title: card.title, subtitle: card.country, image: card.image, href: card.href }} />
       <div className="absolute left-3 right-16 top-3 flex min-w-0 flex-nowrap gap-1.5 overflow-hidden md:left-4 md:right-[4.75rem] md:top-4 md:gap-2">
-        {(card.tripStyles?.length ? card.tripStyles : (["adventure"] as DestinationTripStyleValue[])).slice(0, 2).map((tag) => (
+        {(card.tripStyles ?? []).slice(0, 2).map((tag) => (
           <span
             key={tag}
             className={`min-w-0 truncate rounded-full border px-2.5 py-1 text-[8px] font-semibold uppercase tracking-[0.12em] text-white backdrop-blur-md md:px-3 md:text-[9px] ${destinationStyleLabelClasses[tag]}`}
@@ -1182,8 +1179,8 @@ function DestinationCard({ card }: { card: DestinationFeatureCard }) {
           Featured
         </div>
       ) : null}
-      <div className="absolute inset-x-0 bottom-0 p-[18px] text-white md:p-5">
-        <div className="text-[15px] font-semibold leading-none md:text-[24px] lg:text-[30px] xl:text-[32px]">{card.title}</div>
+      <div className="absolute inset-x-0 bottom-0 p-[18px] pr-16 text-white md:p-5 md:pr-[74px]">
+        <div className="line-clamp-2 text-[16px] font-semibold leading-tight md:text-[24px] lg:text-[30px] xl:text-[32px]">{headline(card.title)}</div>
         <div className="mt-1.5 text-[11px] text-white/88 md:mt-2 md:text-[15px] lg:text-lg">{card.country}</div>
       </div>
       <span className="absolute bottom-[18px] right-[18px] flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-black/25 text-white transition duration-300 group-hover:border-[#ff7a00]/60 group-hover:bg-[#ff7a00] group-hover:shadow-[0_0_30px_rgba(255,122,0,0.34)] group-active:scale-105 md:bottom-5 md:right-5 md:h-11 md:w-11 md:backdrop-blur-md">
@@ -1211,30 +1208,29 @@ function OfferCard({ card }: { card: OfferFeatureCard }) {
       <Image src={card.image} alt={card.title} fill sizes="(max-width: 768px) 64vw, (max-width: 1024px) 250px, 33vw" quality={75} className="object-cover transition duration-700 group-hover:scale-[1.05]" />
       <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(8,10,12,0.02)_0%,rgba(7,10,12,0.84)_100%)]" />
       <HomeFavoriteButton item={{ kind: "offer", id: card.id, title: card.title, subtitle: card.location, image: card.image, href: card.href }} />
-      <div className="absolute left-3 right-16 top-3 truncate rounded-full bg-[#ff8d1b] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_8px_24px_rgba(255,122,0,0.28)] md:left-4 md:right-[4.75rem] md:top-4 md:px-3 md:text-[10px] md:tracking-[0.16em]">
+      {card.discount && (<div className="absolute left-3 right-16 top-3 truncate rounded-full bg-[#ff8d1b] px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.14em] text-white shadow-[0_8px_24px_rgba(255,122,0,0.28)] md:left-4 md:right-[4.75rem] md:top-4 md:px-3 md:text-[10px] md:tracking-[0.16em]">
         {card.discount}
-      </div>
+      </div>)}
       <div className="absolute inset-x-0 bottom-0 p-[18px] text-white md:p-5">
-        <div className="text-[14px] font-semibold leading-none md:text-[22px] lg:text-[28px] xl:text-[30px]">{card.title}</div>
-        <div className="mt-2 flex items-center gap-1.5 text-[11px] text-white/82 md:mt-3 md:gap-2 md:text-[12px] lg:text-sm">
+        <div className="line-clamp-2 text-base font-semibold leading-tight md:text-[22px] lg:text-[28px] xl:text-[30px]">{headline(card.title)}</div>
+        {card.location && (<div className="mt-2 flex items-center gap-1.5 text-[11px] text-white/82 md:mt-3 md:gap-2 md:text-[12px] lg:text-sm">
           <MapPin size={18} className="text-[#ffb15a]" />
           {card.location}
-        </div>
-        <div className="mt-4 flex items-end justify-between gap-3 sm:gap-4 md:mt-4">
+        </div>)}
+        <div className="mt-4 flex flex-wrap items-end justify-between gap-3 sm:gap-4 md:mt-4">
           <div>
             <div className="text-[11px] text-white/72 md:text-[12px] lg:text-sm">{card.duration}</div>
-            <div className="mt-3 inline-flex items-center gap-2 rounded-full border border-white/22 bg-black/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition duration-300 group-hover:border-[#ffb15a]/60 group-active:scale-105 md:mt-4 md:gap-3 md:px-4 md:py-2 md:text-[11px] md:tracking-[0.18em]">
+            <div className="mt-3 inline-flex min-h-11 items-center gap-2 rounded-full border border-white/22 bg-black/25 px-3 py-1.5 text-[10px] font-semibold uppercase tracking-[0.14em] text-white transition duration-300 group-hover:border-[#ffb15a]/60 group-active:scale-105 md:mt-4 md:gap-3 md:px-4 md:py-2 md:text-[11px] md:tracking-[0.18em]">
               View Offer
               <span className="flex h-4 w-4 items-center justify-center rounded-full bg-[#ff7a00] text-white md:h-5 md:w-5">
                 <ArrowRight size={12} />
               </span>
             </div>
           </div>
-          <div className="text-right">
+          {card.price && (<div className="text-right">
             <div className="text-[9px] uppercase tracking-[0.14em] text-white/58 md:text-[10px] md:tracking-[0.16em] lg:text-xs lg:tracking-[0.18em]">Starting from</div>
-            <div className="mt-1 text-[20px] font-semibold leading-none md:text-[30px] lg:text-[36px] xl:text-[40px]">{card.price}</div>
-            <div className="mt-0.5 text-[11px] text-white/72 md:mt-1 md:text-[12px] lg:text-sm">/person</div>
-          </div>
+            <div className="mt-1 text-xl font-semibold leading-none md:text-2xl xl:text-3xl">{displayPrice(card.price)}</div>
+          </div>)}
         </div>
       </div>
     </Link>
@@ -1261,7 +1257,7 @@ function EventCard({ card }: { card: EventFeatureCard }) {
         {card.category}
       </div>
       <div className="absolute inset-x-0 bottom-0 p-[18px] text-white md:p-5">
-        <div className="max-w-[200px] text-[13px] font-semibold leading-[1.05] md:text-[20px] lg:text-[27px] xl:text-[29px]">{card.title}</div>
+        <div className="max-w-[200px] text-[13px] font-semibold leading-[1.05] md:text-[20px] lg:text-[27px] xl:text-[29px]">{headline(card.title)}</div>
         <div className="mt-2 flex items-center gap-1.5 text-[10px] text-white/82 md:mt-3 md:gap-2 md:text-[12px] lg:text-sm">
           <MapPin size={18} className="text-[#ffb15a]" />
           {card.location}

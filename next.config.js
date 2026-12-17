@@ -8,6 +8,14 @@ const nextConfig = {
   async headers() {
     return [
       {
+        // Vercel otherwise serves these existing JPEG originals as octet-stream.
+        source: "/:path*\\.jfif",
+        headers: [
+          { key: "Content-Type", value: "image/jpeg" },
+          { key: "Cache-Control", value: "public, max-age=2592000" },
+        ],
+      },
+      {
         source: "/:path*\\.(png|jpg|jpeg|webp|avif|svg)",
         headers: [
           {

@@ -36,10 +36,10 @@ export function CinematicCard({
       </div>
 
       <div className="p-5">
-        <div className="flex items-start justify-between gap-3">
+        <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <div className="text-lg font-semibold text-white">{title}</div>
-            {subtitle ? <div className="mt-1 text-sm text-white/65">{subtitle}</div> : null}
+            <div className="line-clamp-2 text-lg font-semibold leading-tight text-white">{title}</div>
+            {subtitle ? <div className="mt-1 text-sm text-white/85">{subtitle}</div> : null}
           </div>
           {rightMeta}
         </div>

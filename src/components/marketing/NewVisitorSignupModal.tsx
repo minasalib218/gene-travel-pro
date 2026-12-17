@@ -11,7 +11,7 @@ import { getSupabaseBrowserClient } from "@/lib/supabase/browser";
 const DISMISSED_KEY = "gene_signup_popup_seen";
 const SESSION_KEY = "gene_signup_popup_session";
 const DISMISSAL_TTL_MS = 7 * 24 * 60 * 60 * 1000;
-const OPEN_DELAY_MS = 2400;
+const OPEN_DELAY_MS = 45000;
 
 const BLOCKED_PREFIXES = [
   "/signin", "/signup", "/login", "/auth", "/activate", "/checkout",
@@ -127,7 +127,7 @@ export default function NewVisitorSignupModal() {
           schedule();
           return;
         }
-        if (anotherDialog || cancelled) return;
+        if (anotherDialog || cancelled || document.hidden || hasSessionHandledPopup() || document.activeElement?.matches("input,textarea,select,[contenteditable=true]")) return;
 
         previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
         markSessionHandled();
@@ -215,7 +215,7 @@ export default function NewVisitorSignupModal() {
           type="button"
           aria-label="Close signup invitation"
           onClick={() => close("closed")}
-          className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/15 bg-black/60 text-white shadow-lg backdrop-blur-md transition hover:bg-black/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a00]"
+          className="absolute right-3 top-3 z-20 grid h-11 w-11 place-items-center rounded-full border border-white/60 bg-black/85 text-white shadow-lg backdrop-blur-md transition hover:bg-black/80 focus:outline-none focus-visible:ring-2 focus-visible:ring-[#ff7a00]"
         >
           <X className="h-5 w-5" />
         </button>

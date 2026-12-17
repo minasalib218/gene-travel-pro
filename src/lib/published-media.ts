@@ -77,13 +77,6 @@ const mirrors: Record<string,string> = {
 const source = "https://igqsznadqigliqpxjtez.supabase.co/storage/v1/object/public/";
 const fallback = "/bg/home-hero-bottom-optimized.jpg";
 
-const unavailablePhotos = new Set([
-  "https://commons.wikimedia.org/wiki/Special:FilePath/BB%20Blue%20Waters%20Mactan%20beach%202.jpg?width=1280",
-  "https://commons.wikimedia.org/wiki/Special:FilePath/Limestone%20island%20in%20Bacuit%20Bay%2C%20El%20Nido%2C%20Palawan%2C%20Philippines.jpg?width=1440",
-  "https://commons.wikimedia.org/wiki/Special:FilePath/My%20Khe%20Beach%2C%20Da%20Nang%2C%20Vietnam.jpg?width=1280",
-  "https://commons.wikimedia.org/wiki/Special:FilePath/Sanur%20Beach%20Bali%20Indonesia.jpg?width=1280"
-]);
-
 const descriptions: Record<string,string> = {
   "relaxed-discovery-costa-tropical-its-golden-treasures": "Explore Spain’s Costa Tropical at a slower pace, from the beaches of Almuñécar to the whitewashed villages tucked into Granada’s hills.",
   "vietnam": "Plan an 11-day luxury journey through Vietnam with time for local food, historic streets and the quiet waterways beyond the cities.",
@@ -148,16 +141,25 @@ export async function publishedMedia() {
 
 export function resolveMedia(online: boolean) {
   function publicImage(url?: string | null, backup = fallback): string {
-    if (!url || unavailablePhotos.has(url)) return backup;
+    if (!url) return backup;
     if (!url.startsWith(source)) return cdnImage(url) ?? url;
     const filename = url.split(/[?#]/)[0].split("/").pop() || "";
     if(Object.prototype.hasOwnProperty.call(localPhotos,filename)){
+      // Next matches public files using encodeURI, including literal &, + and commas.
       const path = localPhotos[filename as keyof typeof localPhotos];
-      return cdnImage(path) ?? path.split("/").map(encodeURIComponent).join("/");
+      return cdnImage(path) ?? encodeURI(path).replaceAll("#", "%23").replaceAll("?", "%3F");
     }
     const mirror = Object.prototype.hasOwnProperty.call(mirrors, filename) ? mirrors[filename] : undefined;
     if (mirror?.startsWith("https://")) return mirror;
     return online ? url : mirror || backup;
+  }
+
+  // A plan can have separate card and hero uploads. Prefer either real photo
+  // over the illustration used during a storage outage.
+  function planImage(first?: string | null, second?: string | null) {
+    const candidates = [publicImage(first, ""), publicImage(second, "")];
+    return candidates.find(src => src && !src.startsWith("/travel-art/")) ||
+      candidates.find(Boolean) || fallback;
   }
 
   // Resolve nested gallery photos before itineraries are sent to the browser.
@@ -165,9 +167,11 @@ export function resolveMedia(online: boolean) {
   function publicItinerary<T>(content: T, cover: string): T {
     return JSON.parse(JSON.stringify(content, function (key, value) {
       if (key === "publicHtml") return undefined; // unused editor snapshot with broken embedded images
-      const backup = key === "imageUrl" && this?.type ? "" : cover;
-      return typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
-        && (value.startsWith(source) || unavailablePhotos.has(value)) ? publicImage(value, backup) : value;
+      if (typeof value !== "string" || !value.startsWith(source) ||
+          !/image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)) return value;
+      const image = publicImage(value, key === "imageUrl" ? "" : cover);
+      // Illustrations represent a plan, never a hotel or activity.
+      return key === "imageUrl" && image.startsWith("/travel-art/") ? "" : image;
     }));
   }
 
@@ -181,5 +185,5 @@ export function resolveMedia(online: boolean) {
       description: generic ? summary || `Explore ${record.title} with Gene Travel. Review trip details, availability and booking options.` : record.description,
     };
   }
-  return { publicImage, publicListing, publicItinerary };
+  return { publicImage, planImage, publicListing, publicItinerary };
 }

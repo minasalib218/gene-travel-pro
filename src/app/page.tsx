@@ -1,3 +1,4 @@
+import { displayPrice, tripMeta } from "@/lib/card-copy";
 import { publishedMedia } from "@/lib/published-media";
 import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import { prisma } from "@/lib/db/client";
@@ -53,7 +54,7 @@ const fallbackSlides: HomeSlide[] = [
 export const revalidate = 60;
 
 export default async function HomePage() {
-  const { publicListing, publicImage } = await publishedMedia();
+  const { publicListing, planImage } = await publishedMedia();
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
   let slides = fallbackSlides;
@@ -97,14 +98,15 @@ export default async function HomePage() {
         id: plan.id,
         title: plan.title,
         subtitle: plan.subtitle || `${plan.destination} cinematic route`,
-        image: publicImage(plan.coverImage || plan.heroImage),
-        preview: publicImage(plan.heroImage || plan.coverImage),
+        image: planImage(plan.coverImage, plan.heroImage),
+        preview: planImage(plan.heroImage, plan.coverImage),
         href: `/ready-plans/${encodeURIComponent(plan.slug)}`,
         eyebrow: plan.destination,
+        meta: tripMeta(plan.daysCount, plan.style),
         note:
           plan.subtitle ||
           "A calmer ready-made route with stronger atmosphere and a smoother travel rhythm.",
-        price: plan.priceFrom ? `From ${plan.priceFrom} ${plan.currency}` : "Open ready plan",
+        price: plan.priceFrom ? `From ${displayPrice(String(plan.priceFrom), plan.currency)}` : "",
       }));
 
       while (slides.length < 4) {
@@ -131,7 +133,7 @@ export default async function HomePage() {
       return {
         id: row.id,
         title: record.title,
-        subtitle: record.location || record.startingPrice,
+        subtitle: record.location || record.country,
         image: record.imageUrl,
         href: `/offers/${record.slug}`,
         cta: "View Offer",
