@@ -167,9 +167,11 @@ export function resolveMedia(online: boolean) {
   function publicItinerary<T>(content: T, cover: string): T {
     return JSON.parse(JSON.stringify(content, function (key, value) {
       if (key === "publicHtml") return undefined; // unused editor snapshot with broken embedded images
-      const backup = key === "imageUrl" ? "" : cover;
-      return typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
-        && value.startsWith(source) ? publicImage(value, backup) : value;
+      if (typeof value !== "string" || !value.startsWith(source) ||
+          !/image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)) return value;
+      const image = publicImage(value, key === "imageUrl" ? "" : cover);
+      // Illustrations represent a plan, never a hotel or activity.
+      return key === "imageUrl" && image.startsWith("/travel-art/") ? "" : image;
     }));
   }
 
