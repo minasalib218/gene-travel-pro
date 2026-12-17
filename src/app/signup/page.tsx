@@ -234,7 +234,10 @@ function SignUpPageContent() {
               </div>
             </div>
             <div className="text-xs text-white/55">
-              {t("signup.haveAccount", "This page is reserved for payment continuation.")}
+              {t("signup.haveAccount", "Already have an account?")}{" "}
+              <Link className="text-orange-200 underline" href={"/signin?next=" + encodeURIComponent(next)}>
+                {t("signup.signIn", "Sign in")}
+              </Link>
             </div>
           </div>
 

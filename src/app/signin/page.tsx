@@ -163,7 +163,7 @@ function SignInInner() {
           </div>
 
           {notice && <p role="status" className="my-4 text-sm text-amber-100">{notice}</p>}
-          <p className="my-4 text-sm text-white/75">Use your Firebase email and password. Returning from the original site? Register with the same email and verify it to reconnect your trips.</p>
+          <p className="my-4 text-sm text-white/75">{t("signin.legacy","Used the original site? Register with the same email and verify it to reconnect your trips.")}</p>
           <button type="button" className="mb-4 text-sm text-orange-200 underline" onClick={async () => {
             if (!email.trim()) { setErr("Enter your email first."); return; }
             setErr(null);
@@ -174,7 +174,7 @@ function SignInInner() {
               await sendPasswordResetEmail(getAuth(app),email.trim());
               setNotice("If an account exists, check your inbox and spam folder for the reset link.");
             } catch { setErr("Could not request a reset. Check your email and try later."); }
-          }}>Forgot password?</button>
+          }}>{t("signin.reset","Forgot password?")}</button>
           {err ? (
             <div className="mt-5 rounded-2xl border border-red-500/30 bg-red-500/10 px-4 py-3 text-sm text-red-200">
               {err}
