@@ -80,9 +80,12 @@ export function publicImage(url?: string | null, backup = fallback): string {
 // Resolve nested gallery photos before itineraries are sent to the browser.
 // Preserve booking URLs, identifiers and text.
 export function publicItinerary<T>(content: T, cover: string): T {
-  return JSON.parse(JSON.stringify(content, (key,value) =>
-    typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
-      && value.startsWith(source) ? publicImage(value, cover) : value));
+  return JSON.parse(JSON.stringify(content, function (key, value) {
+    if (key === "publicHtml") return undefined; // unused editor snapshot with broken embedded images
+    const backup = key === "imageUrl" && this?.type ? "" : cover;
+    return typeof value === "string" && /image|photo|thumbnail|preview|background|picture|gallery|^\d+$/i.test(key)
+      && value.startsWith(source) ? publicImage(value, backup) : value;
+  }));
 }
 
 const descriptions: Record<string,string> = {
