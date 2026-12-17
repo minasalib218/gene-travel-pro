@@ -1,4 +1,11 @@
+import { buildSeoMetadata } from "@/lib/seo";
 import { PolicyPageShell } from "@/components/policy/PolicyPageShell";
+
+export const metadata = buildSeoMetadata({
+  title: "Refund Policy",
+  description: "Check when Gene Travel purchases qualify for a refund, how to submit a request and what to expect after you apply.",
+  path: "/refund-policy",
+});
 
 export default function RefundPolicyPage() {
   return (

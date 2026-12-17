@@ -244,6 +244,7 @@ export default function CinematicReadyPlanPage({
           destination={content.journeyOverview.destinations}
         />
       ) : null}
+      <h1 className="sr-only">{content.hero.title}</h1>
       <MobileReadyPlanView
         activeDay={activeDay}
         activeDayIndex={activeDayIndex}
@@ -307,7 +308,8 @@ export default function CinematicReadyPlanPage({
                 <span className="h-px w-10 bg-[#ff7a00] shadow-[0_0_12px_rgba(255,122,0,0.75)]" />
                 Cinematic Ready Plan
               </div>
-              <motion.h1
+              <motion.div
+                aria-hidden="true"
                 initial={{ opacity: 0, y: 18 }}
                 animate={{ opacity: 1, y: 0 }}
                 transition={{ duration: 0.72, ease }}
@@ -320,7 +322,7 @@ export default function CinematicReadyPlanPage({
                     <span className="ml-3 text-[#ffc78c]">+</span>
                   </span>
                 ) : null}
-              </motion.h1>
+              </motion.div>
 
               <p className="mt-7 max-w-2xl border-l-2 border-[#ff7a00]/75 pl-4 text-[16px] leading-7 text-white/86 drop-shadow-[0_3px_12px_rgba(0,0,0,0.45)]">
                 {content.hero.subtitle}
@@ -768,14 +770,14 @@ function MobileReadyPlanView({
               Cinematic Ready Plan
               <span className="h-px w-7 bg-[#ff7a00]" />
             </div>
-            <h1 className="font-serif text-[34px] font-normal leading-[0.95] text-white drop-shadow-[0_6px_20px_rgba(0,0,0,0.58)] sm:text-[46px] md:text-[56px]">
+            <div aria-hidden="true" className="font-serif text-[34px] font-normal leading-[0.95] text-white drop-shadow-[0_6px_20px_rgba(0,0,0,0.58)] sm:text-[46px] md:text-[56px]">
               <span className="block">{mobileHeroTitle.lead || content.hero.title}</span>
               {mobileHeroTitle.accent ? (
                 <span className="mt-2 block italic text-[#ff8a1f]">
                   {mobileHeroTitle.accent} <span className="text-[#ffc78c]">+</span>
                 </span>
               ) : null}
-            </h1>
+            </div>
             <p className="mx-auto mt-4 max-w-[540px] text-[13px] leading-5 text-white/86 drop-shadow-[0_3px_10px_rgba(0,0,0,0.5)] sm:text-[14px] sm:leading-6">{content.hero.subtitle}</p>
             <div className="mt-4 flex flex-wrap justify-center gap-2">
               {content.hero.stats.slice(0, 5).map((stat) => (

@@ -4,17 +4,17 @@ import { withDatabaseFallback, withExistingTable } from "@/lib/prisma-safe";
 import { SITE_URL, absoluteUrl } from "@/lib/seo";
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const now = new Date();
   const today = new Date();
   today.setUTCHours(0, 0, 0, 0);
 
   const staticRoutes: MetadataRoute.Sitemap = [
-    { url: SITE_URL, lastModified: now, changeFrequency: "daily", priority: 1 },
-    { url: absoluteUrl("/ready-plans"), lastModified: now, changeFrequency: "daily", priority: 0.9 },
-    { url: absoluteUrl("/destinations"), lastModified: now, changeFrequency: "weekly", priority: 0.85 },
-    { url: absoluteUrl("/offers"), lastModified: now, changeFrequency: "daily", priority: 0.75 },
-    { url: absoluteUrl("/events"), lastModified: now, changeFrequency: "daily", priority: 0.72 },
-    { url: absoluteUrl("/pricing"), lastModified: now, changeFrequency: "monthly", priority: 0.65 },
+    { url: SITE_URL, changeFrequency: "daily", priority: 1 },
+    { url: absoluteUrl("/ready-plans"), changeFrequency: "daily", priority: 0.9 },
+    { url: absoluteUrl("/destinations"), changeFrequency: "weekly", priority: 0.85 },
+    { url: absoluteUrl("/offers"), changeFrequency: "daily", priority: 0.75 },
+    { url: absoluteUrl("/events"), changeFrequency: "daily", priority: 0.72 },
+    { url: absoluteUrl("/pricing"), changeFrequency: "monthly", priority: 0.65 },
+    ...["terms", "privacy-policy", "refund-policy"].map(path => ({ url: absoluteUrl("/" + path) })),
   ];
 
   const [readyPlans, destinations, offers, events] = await Promise.all([

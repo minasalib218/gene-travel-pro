@@ -1,4 +1,11 @@
+import { buildSeoMetadata } from "@/lib/seo";
 import { PolicyPageShell } from "@/components/policy/PolicyPageShell";
+
+export const metadata = buildSeoMetadata({
+  title: "Privacy Policy",
+  description: "Learn what personal information Gene Travel collects, how we use and protect it, and how to exercise your privacy rights.",
+  path: "/privacy-policy",
+});
 
 export default function PrivacyPolicyPage() {
   return (
