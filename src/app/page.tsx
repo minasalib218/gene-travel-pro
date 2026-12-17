@@ -1,3 +1,4 @@
+import { publicListing, publicImage } from "@/lib/published-media";
 import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import { prisma } from "@/lib/db/client";
 import HomeHeroClient, { type HomeSlide } from "@/components/home/HomeHeroClient";
@@ -95,8 +96,8 @@ export default async function HomePage() {
         id: plan.id,
         title: plan.title,
         subtitle: plan.subtitle || `${plan.destination} cinematic route`,
-        image: plan.coverImage || plan.heroImage || "/bg/home-hero-bottom-optimized.jpg",
-        preview: plan.heroImage || plan.coverImage || "/bg/home-hero.png",
+        image: publicImage(plan.coverImage || plan.heroImage),
+        preview: publicImage(plan.heroImage || plan.coverImage),
         href: `/ready-plans/${encodeURIComponent(plan.slug)}`,
         eyebrow: plan.destination,
         note:
@@ -111,7 +112,7 @@ export default async function HomePage() {
     }
 
     destinationCards = destinations.map((row, index) => {
-      const record = parseDestinationRecord(row as any);
+      const record = publicListing(parseDestinationRecord(row as any));
       return {
         id: row.id,
         title: record.title,
@@ -125,7 +126,7 @@ export default async function HomePage() {
     });
 
     offerCards = offers.map((row) => {
-      const record = parseOfferLiveRecord(row as any);
+      const record = publicListing(parseOfferLiveRecord(row as any));
       return {
         id: row.id,
         title: record.title,
@@ -140,7 +141,7 @@ export default async function HomePage() {
     });
 
     eventCards = events.map((row) => {
-      const record = parseEventLiveRecord(row as any);
+      const record = publicListing(parseEventLiveRecord(row as any));
       return {
         id: row.id,
         title: record.title,

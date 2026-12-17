@@ -1,3 +1,4 @@
+import { publicListing } from "@/lib/published-media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -23,7 +24,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
     });
   }
 
-  const offer = parseOfferLiveRecord(row as any);
+  const offer = publicListing(parseOfferLiveRecord(row as any));
   return buildSeoMetadata({
     title: offer.title,
     description: offer.description,
@@ -35,7 +36,7 @@ export async function generateMetadata({ params }: { params: { slug: string } })
 export default async function OfferDetailPage({ params }: { params: { slug: string } }) {
   const row = await getPublishedOffer(params.slug);
   if (!row) return notFound();
-  const offer = parseOfferLiveRecord(row as any);
+  const offer = publicListing(parseOfferLiveRecord(row as any));
   const bookingHref = offer.affiliateLink ? `/api/affiliate/redirect?type=offer&id=${encodeURIComponent(offer.id)}` : null;
 
   return (

@@ -1,3 +1,4 @@
+import { publicListing } from "@/lib/published-media";
 import { CalendarDays } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import CollectionShowcasePage from "@/components/home/CollectionShowcasePage";
@@ -42,7 +43,7 @@ export default async function EventsPage() {
     );
 
     cards = deals
-      .map((row) => parseEventLiveRecord(row as any))
+      .map((row) => publicListing(parseEventLiveRecord(row as any)))
       .map((event) => ({
         title: event.title,
         category: event.category || "Event",

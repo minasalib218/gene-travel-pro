@@ -1,3 +1,5 @@
+import { publicListing } from "@/lib/published-media";
+import Link from "next/link";
 import { MapPin } from "lucide-react";
 import Navbar from "@/components/Navbar";
 import CollectionShowcasePage from "@/components/home/CollectionShowcasePage";
@@ -10,7 +12,7 @@ export const dynamic = "force-dynamic";
 
 export const metadata = buildSeoMetadata({
   title: "Travel Destinations",
-  description: "Explore Gene destinations by continent and travel style, with cinematic cards connected to published destination data.",
+  description: "Browse trips by region and travel style, from trekking in Nepal to Greek island tours. Compare destinations and find your next trip.",
   path: "/destinations",
   image: "/bg/home-hero-bottom-optimized.jpg",
 });
@@ -40,7 +42,7 @@ export default async function DestinationsPage() {
     );
 
     cards = plans.map((plan, index) => {
-      const record = parseDestinationRecord(plan as any);
+      const record = publicListing(parseDestinationRecord(plan as any));
       return {
         title: record.title,
         country: getDestinationSectionLabel(record.section),
@@ -67,7 +69,7 @@ export default async function DestinationsPage() {
         title="Explore the world"
         description="Handpicked places for your next unforgettable journey."
         ctaLabel="View All Destinations"
-        ctaHref="/destinations"
+        ctaHref="#all-destinations"
         cards={cards}
         sections={destinationSections
           .map((section) => ({
@@ -78,6 +80,20 @@ export default async function DestinationsPage() {
           }))}
         emptyMessage="No destination programs are published yet."
       />
+      {cards.length > 0 && (
+        <nav aria-labelledby="destination-index" id="all-destinations" className="mx-auto max-w-7xl px-6 py-14 text-white lg:px-10">
+          <h2 id="destination-index" className="text-3xl font-semibold tracking-tight">All destinations and tours</h2>
+          <ul className="mt-8 grid gap-x-10 sm:grid-cols-2 lg:grid-cols-3">
+            {[...cards].sort((a,b) => a.title.localeCompare(b.title, "en")).map(card => (
+              <li key={card.href} className="border-t border-white/15">
+                <Link prefetch={false} href={card.href} className="flex h-full items-center justify-between gap-4 py-4 text-base leading-snug hover:text-orange-300 focus-visible:text-orange-300">
+                  {card.title}<span aria-hidden="true" className="text-orange-400">↗</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </nav>
+      )}
     </main>
   );
 }

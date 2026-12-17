@@ -40,6 +40,7 @@ const nextConfig = {
     deviceSizes: [360, 414, 640, 768, 1024, 1280, 1536, 1920, 2400],
     imageSizes: [64, 96, 128, 160, 256, 384],
     remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/trw9psan/image/upload/**" },
       {
         protocol: "https",
         hostname: "images.unsplash.com",
