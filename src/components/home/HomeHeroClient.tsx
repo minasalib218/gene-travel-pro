@@ -13,13 +13,12 @@ import {
   MapPin,
   Search,
   Tag,
-  User,
 } from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
-import LanguageMenu from "@/components/i18n/LanguageMenu";
 import { trackLead, trackSelectItem } from "@/lib/analytics";
 import { getDestinationTripStyleLabel, type DestinationTripStyleValue } from "@/lib/content/destinations";
 import GeneLogo from "@/components/brand/GeneLogo";
+import Navbar from "@/components/Navbar";
 
 export type HomeSlide = {
   meta?: string;
@@ -271,11 +270,9 @@ export default function HomeHeroClient({
   const [activeIndex, setActiveIndex] = useState(0);
   const [previewIndex, setPreviewIndex] = useState<number | null>(null);
   const [phase, setPhase] = useState<"idle" | "exit-left" | "exit-right" | "enter-left" | "enter-right">("idle");
-  const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
   const slideCount = Math.max(localizedSlides.length, 1);
   const timeoutsRef = useRef<number[]>([]);
-  const searchInputRef = useRef<HTMLInputElement | null>(null);
 
   const displayIndex = previewIndex ?? activeIndex;
   const activeSlide = localizedSlides[clampIndex(displayIndex, slideCount)];
@@ -351,12 +348,6 @@ export default function HomeHeroClient({
     };
   }, []);
 
-  useEffect(() => {
-    if (searchOpen) {
-      window.setTimeout(() => searchInputRef.current?.focus(), 20);
-    }
-  }, [searchOpen]);
-
   function queueTransition(nextIndex: number, direction: -1 | 1) {
     if (slideCount <= 1 || nextIndex === activeIndex || phase !== "idle") return;
 
@@ -404,6 +395,36 @@ export default function HomeHeroClient({
   }
 
   return (
+    <>
+      <Navbar search={<div data-local="">
+                <div className="flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-3">
+                  <Search size={15} className="text-white/55" />
+                  <input
+                    aria-label={t("nav.search","Search")}
+                    value={searchQuery}
+                    onChange={(event) => setSearchQuery(event.target.value)}
+                    placeholder={t("home.search.placeholder", "Search homepage destinations, offers, or events")}
+                    className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/70"
+                  />
+                </div>
+                <div className="mt-2 grid gap-1">
+                  {filteredSearchCards.map((card) => (
+                    <Link
+                      key={`${card.href}-${card.title}`}
+                      prefetch={false} href={card.href}
+                      className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 transition hover:bg-white/10"
+                    >
+                      <div className="text-sm font-semibold text-white">{headline(card.title)}</div>
+                      <div className="mt-1 text-xs text-white/58">{card.subtitle}</div>
+                    </Link>
+                  ))}
+                  {filteredSearchCards.length === 0 ? (
+                    <div className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/58">
+                      {t("home.search.empty", "No homepage cards match this search yet.")}
+                    </div>
+                  ) : null}
+                </div>
+      </div>} />
     <main className="min-h-screen w-full max-w-full overflow-x-clip bg-[#6f767b] text-white">
       <div className="mx-auto">
         <section className="relative min-h-screen overflow-hidden bg-[#62747d]">
@@ -423,107 +444,6 @@ export default function HomeHeroClient({
           </div>
 
           <div className="relative px-[18px] pb-12 pt-4 md:px-10 md:pb-12 md:pt-5">
-            <header className="flex items-center justify-between">
-              <div className="flex items-center">
-                <GeneLogo imageClassName="h-auto w-[132px] md:w-[200px]" priority />
-              </div>
-
-              <div className="hidden items-center gap-6 lg:flex">
-                <nav className="flex items-center gap-3 xl:gap-5 text-[10px] uppercase tracking-[0.10em] xl:tracking-[0.18em] text-white/78">
-                  <HeroNavLink href="/" active>{t("nav.home","Home")}</HeroNavLink>
-                  <HeroNavLink href="/ready-plans">{t("nav.readyPlans","Ready Plans")}</HeroNavLink>
-                  <HeroNavLink href="/offers">{t("nav.offers","Offers")}</HeroNavLink>
-                  <HeroNavLink href="/destinations">{t("nav.destinations","Destinations")}</HeroNavLink>
-                  <HeroNavLink href="/signin?entry=home">{t("nav.login","Login")}</HeroNavLink>
-                </nav>
-
-                <div className="flex items-center gap-3 text-white/85">
-                  <button
-                    type="button"
-                    onClick={() => setSearchOpen((value) => !value)}
-                    className="flex items-center justify-center text-white/82 transition hover:text-white"
-                    aria-label={t("nav.search", "Search")}
-                  >
-                    <Search size={15} />
-                  </button>
-                  <Link
-                    href="/profile"
-                    className="flex items-center justify-center text-white/82 transition hover:text-white"
-                    aria-label={t("nav.profile", "Profile")}
-                  >
-                    <User size={15} />
-                  </Link>
-                  <LanguageMenu embedded />
-                </div>
-
-                <Link
-                  href="/pricing"
-                  onClick={() => trackLead("ai_planner_started", { source: "home_hero_top_cta", contentName: "Plan Smarter With AI" })}
-                  className="rounded-full border border-[#ffd17d]/25 bg-[linear-gradient(135deg,rgba(255,138,24,0.96),rgba(255,205,120,0.94))] px-5 py-2.5 text-[11px] font-semibold uppercase tracking-[0.14em] text-black shadow-[0_0_30px_rgba(255,133,18,0.22)] transition duration-500 hover:shadow-[0_0_42px_rgba(255,133,18,0.34)]"
-                >
-                  {t("nav.planSmarter","Plan Smarter With AI")}
-                </Link>
-              </div>
-            </header>
-
-            <div className="mt-4 flex items-center gap-2 lg:hidden">
-              <button
-                type="button"
-                onClick={() => setSearchOpen((value) => !value)}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/85 backdrop-blur-md transition hover:bg-white/15"
-                aria-label={t("nav.search", "Search")}
-              >
-                <Search size={14} />
-              </button>
-              <Link
-                href="/profile"
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/10 text-white/85 transition hover:bg-white/15 md:backdrop-blur-md"
-                aria-label={t("nav.profile", "Profile")}
-              >
-                <User size={14} />
-              </Link>
-              <div className="flex h-9 items-center rounded-full border border-white/15 bg-white/10 px-2 text-white/85 md:backdrop-blur-md">
-                <LanguageMenu embedded />
-              </div>
-              <Link href="/ready-plans" className="ms-auto inline-flex min-h-11 items-center rounded-full border border-white/30 bg-black/20 px-3 text-xs font-semibold">{t("nav.readyPlans","Ready Plans")}</Link>
-            </div>
-
-            <div
-              className={`overflow-hidden transition-all duration-300 ${
-                searchOpen ? "mt-5 max-h-80 opacity-100" : "max-h-0 opacity-0"
-              }`}
-            >
-              <div className="rounded-[22px] border border-white/10 bg-black/35 p-4 shadow-[0_20px_40px_rgba(0,0,0,0.24)] md:backdrop-blur-2xl">
-                <div className="flex items-center gap-3 rounded-full border border-white/10 bg-white/5 px-4 py-3">
-                  <Search size={15} className="text-white/55" />
-                  <input
-                    ref={searchInputRef}
-                    value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
-                    placeholder={t("home.search.placeholder", "Search homepage destinations, offers, or events")}
-                    className="w-full bg-transparent text-sm text-white outline-none placeholder:text-white/38"
-                  />
-                </div>
-                <div className="mt-4 grid gap-3 md:grid-cols-2 xl:grid-cols-3">
-                  {filteredSearchCards.map((card) => (
-                    <Link
-                      key={`${card.href}-${card.title}`}
-                      prefetch={false} href={card.href}
-                      className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 transition hover:bg-white/10"
-                    >
-                      <div className="text-sm font-semibold text-white">{headline(card.title)}</div>
-                      <div className="mt-1 text-xs text-white/58">{card.subtitle}</div>
-                    </Link>
-                  ))}
-                  {filteredSearchCards.length === 0 ? (
-                    <div className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/58">
-                      {t("home.search.empty", "No homepage cards match this search yet.")}
-                    </div>
-                  ) : null}
-                </div>
-              </div>
-            </div>
-
             <div className="mt-6 grid gap-5 md:mt-12 md:grid-cols-[minmax(0,0.82fr)_minmax(0,1.18fr)] md:items-end md:gap-6 lg:min-h-[520px] lg:grid-cols-[0.95fr_1.05fr] lg:items-stretch lg:gap-10">
               <div
                 key={`text-${activeSlide.title}`}
@@ -825,30 +745,7 @@ export default function HomeHeroClient({
         }
       `}</style>
     </main>
-  );
-}
-
-function HeroNavLink({
-  href,
-  children,
-  active = false,
-}: {
-  href: string;
-  children: React.ReactNode;
-  active?: boolean;
-}) {
-  return (
-    <Link
-      href={href}
-      className={`group relative pb-2 transition ${active ? "text-white" : "text-white/78 hover:text-white"}`}
-    >
-      {children}
-      <span
-        className={`absolute bottom-0 left-0 h-[2px] rounded-full bg-[#f1bf55] transition-all duration-500 ${
-          active ? "w-full" : "w-0 group-hover:w-full"
-        }`}
-      />
-    </Link>
+    </>
   );
 }
 
@@ -902,7 +799,7 @@ function SectionIntro({
   icon: React.ReactNode;
 }) {
   return (
-    <div className="min-w-0 xl:sticky xl:top-8">
+    <div className="min-w-0 xl:sticky xl:top-20">
       <div className="flex items-center gap-2.5 text-[#ff7a00]">
         <span className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full border border-[#ff7a00]/20 bg-[#ff7a00]/10 md:h-9 md:w-9">
           {icon}

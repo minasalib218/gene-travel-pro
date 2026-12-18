@@ -17,7 +17,6 @@ import {
   Sparkles,
   Users,
 } from "lucide-react";
-import GeneLogo from "@/components/brand/GeneLogo";
 import ProfileSidebarNav from "@/components/profile/ProfileSidebarNav";
 import ProfileMobileNav from "@/components/profile/ProfileMobileNav";
 import type { TripAccess, TripDisplayStatus, TripSource } from "@/lib/profile/trip-utils";
@@ -165,14 +164,12 @@ export default function MyTripsClient({ profile, trips: initialTrips, createPlan
     <main className="min-h-screen overflow-x-hidden bg-[#071019] text-white">
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_82%_0%,rgba(255,122,0,.14),transparent_31%),radial-gradient(circle_at_8%_100%,rgba(22,87,118,.2),transparent_40%)]" />
       <div className="relative mx-auto grid min-h-screen max-w-[1540px] lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen border-r border-white/10 bg-[#08111a]/90 py-5 backdrop-blur-2xl lg:flex lg:flex-col">
-          <div className="px-7 pb-5"><GeneLogo /></div>
+        <aside className="sticky top-16 hidden h-screen border-r border-white/10 bg-[#08111a]/90 py-5 backdrop-blur-2xl lg:flex lg:flex-col">
           <ProfileSidebarNav createPlanHref={createPlanHref} activePage="my-trips" showControlCentre={controlCentreEnabled} />
         </aside>
 
         <div className="min-w-0 px-3 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12">
           <header className="mb-6 flex items-center justify-between border-b border-white/10 pb-4 lg:hidden">
-            <GeneLogo />
             <Link href="/profile" className="rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/80">Profile</Link>
           </header>
 

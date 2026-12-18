@@ -1,3 +1,4 @@
+import { SiteNavigation } from "@/components/Navbar";
 import "./globals.css";
 import { Suspense, type ReactNode } from "react";
 import type { Metadata, Viewport } from "next";
@@ -100,6 +101,7 @@ export default function RootLayout({children}:{children:ReactNode}){
             <AnalyticsRuntime />
             <NewVisitorSignupModal />
           </Suspense>
+          <SiteNavigation />
           {children}
         </LanguageProvider>
       </body>

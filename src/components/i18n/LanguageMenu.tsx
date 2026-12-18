@@ -23,10 +23,23 @@ export default function LanguageMenu({ embedded = false }: { embedded?: boolean 
 
   return (
     <div className={embedded ? "pointer-events-auto" : "pointer-events-none fixed right-5 top-5 z-[90]"}>
-      <div ref={panelRef} className="pointer-events-auto relative">
+      <div
+        ref={panelRef}
+        onKeyDown={(e) => {
+          if (e.key === "Escape") {
+            setOpen(false);
+            panelRef.current?.querySelector("button")?.focus();
+          }
+        }}
+        onBlur={(e) => {
+          if (!e.currentTarget.contains(e.relatedTarget)) setOpen(false);
+        }}
+        className="pointer-events-auto relative"
+      >
         <button
           type="button"
           aria-label={t("nav.language", "Language")}
+          aria-expanded={open}
           onClick={() => setOpen((value) => !value)}
           className={`flex items-center justify-center text-white/82 transition hover:text-white ${
             embedded
@@ -38,8 +51,10 @@ export default function LanguageMenu({ embedded = false }: { embedded?: boolean 
         </button>
 
         <div
-          className={`absolute right-0 mt-3 w-44 origin-top-right rounded-[22px] border border-white/12 bg-black/70 p-2 text-white shadow-[0_18px_60px_rgba(0,0,0,0.42)] backdrop-blur-2xl transition-all duration-200 ${
-            open ? "pointer-events-auto translate-y-0 opacity-100" : "pointer-events-none -translate-y-2 opacity-0"
+          className={`absolute end-0 mt-1 w-48 max-h-[calc(100dvh-148px)] overflow-y-auto origin-top-right rounded-[22px] border border-white/12 bg-[#102220]/95 p-2 text-white shadow-[0_18px_60px_rgba(0,0,0,0.42)] backdrop-blur-2xl transition-all duration-200 ${
+            open
+              ? "pointer-events-auto translate-y-0 opacity-100"
+              : "invisible pointer-events-none -translate-y-2 opacity-0"
           }`}
         >
           <div className="px-3 py-2 text-[10px] uppercase tracking-[0.22em] text-[#ffbf82]">
@@ -51,6 +66,7 @@ export default function LanguageMenu({ embedded = false }: { embedded?: boolean 
             return (
               <button
                 key={option.code}
+                aria-pressed={active}
                 type="button"
                 onClick={() => {
                   setLanguage(option.code);
@@ -61,7 +77,9 @@ export default function LanguageMenu({ embedded = false }: { embedded?: boolean 
                 }`}
               >
                 <span>{option.nativeLabel}</span>
-                <span className="text-[11px] text-white/45">{option.label}</span>
+                {option.label !== option.nativeLabel && (
+                  <span className="text-xs text-white/70">{option.label}</span>
+                )}
               </button>
             );
           })}

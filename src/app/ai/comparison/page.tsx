@@ -1,5 +1,4 @@
 import CreditBadge from "@/components/CreditBadge";
-import Navbar from "@/components/Navbar";
 import ProtectedAI from "@/components/ProtectedAI";
 import { createRouteClient } from "@/lib/supabase/server";
 import { getVerifiedAdmin } from "@/lib/admin/verified";
@@ -18,10 +17,9 @@ function ComparisonContent() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050505] text-white">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top_left,rgba(255,122,0,0.22),transparent_28%),radial-gradient(circle_at_bottom_right,rgba(255,255,255,0.08),transparent_20%),linear-gradient(180deg,#171717_0%,#080808_55%,#050505_100%)]" />
-      <Navbar />
       <CreditBadge />
 
-      <section className="mx-auto max-w-7xl px-5 pb-16 pt-32 md:px-8">
+      <section className="mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-8">
         <div className="rounded-[36px] border border-white/10 bg-white/[0.05] p-8 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
           <div className="inline-flex rounded-full border border-white/10 bg-white/5 px-4 py-2 text-xs uppercase tracking-[0.28em] text-white/55">
             Compare Directions

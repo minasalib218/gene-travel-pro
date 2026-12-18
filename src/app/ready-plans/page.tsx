@@ -1,7 +1,6 @@
 import { headline, tripMeta, displayPrice } from "@/lib/card-copy";
 import { publishedMedia } from "@/lib/published-media";
 import { getPublishedPlanCards } from "@/lib/published-plan-cards";
-import Navbar from "@/components/Navbar";
 import LocalizedText from "@/components/i18n/LocalizedText";
 import { CinematicCard } from "@/components/CinematicCards";
 import ReadyPlanFavoriteButton from "@/components/ready-plan/ReadyPlanFavoriteButton";
@@ -51,9 +50,8 @@ export default async function ReadyPlansPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050505] text-white">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.18),transparent_30%),linear-gradient(180deg,#161616_0%,#090909_55%,#050505_100%)]" />
-      <Navbar />
 
-      <section className="mx-auto max-w-7xl px-3 pb-16 pt-40 sm:px-5 md:px-8 md:pt-56 lg:pt-32">
+      <section className="mx-auto max-w-7xl px-3 pb-16 pt-6 sm:px-5 md:px-8 md:pt-10">
         <div className="rounded-[24px] border border-white/10 bg-white/[0.05] p-4 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl sm:rounded-[36px] sm:p-8">
           <div className="max-w-3xl">
             <div className="text-xs uppercase tracking-[0.28em] text-[#ffb066]">

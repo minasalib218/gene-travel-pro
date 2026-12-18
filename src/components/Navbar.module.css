@@ -1,0 +1,214 @@
+.header {
+  --pad: clamp(12px, 4vw, 48px);
+  --orange: #ff4f0f;
+  position: sticky;
+  top: 0;
+  z-index: 45;
+  background: #102220f5;
+  color: white;
+  padding-top: env(safe-area-inset-top);
+}
+.bar {
+  width: min(1280px, 100% - 2 * var(--pad));
+  height: 64px;
+  margin: auto;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+}
+.brand,
+.tools,
+.links,
+.header :is(button, a) {
+  display: flex;
+  align-items: center;
+}
+.header :is(button, a) {
+  min-height: 44px;
+  min-width: 44px;
+  justify-content: center;
+  transition:
+    color 0.18s,
+    background-color 0.18s;
+}
+.header :is(button, a):focus-visible {
+  outline: 2px solid #ffb593;
+  outline-offset: -2px;
+  border-radius: 12px;
+}
+.brand {
+  justify-self: start;
+  min-width: 0;
+}
+.brand a:last-child {
+  margin-inline-start: -14px;
+}
+.tools {
+  flex-shrink: 0;
+}
+.brand a {
+  min-width: 0;
+}
+.brand a span {
+  min-width: 0;
+}
+.header[data-plan="true"] .brand a {
+  margin-inline-start: 0;
+}
+.header[data-plan="true"] .brand a span {
+  margin-inline-start: -10px;
+}
+.tools button[aria-pressed] {
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.brand svg:dir(rtl) {
+  transform: rotate(180deg);
+}
+.tools {
+  justify-self: end;
+}
+.tools button {
+  border-radius: 14px;
+}
+.tools button:hover,
+.tools button[aria-expanded="true"],
+.popup a:hover {
+  background-color: #ffffff14;
+}
+.tools button[data-active="true"],
+.popup a[aria-current] {
+  color: #ff956c;
+}
+.links {
+  gap: clamp(12px, 1.7vw, 28px);
+  font-size: 14px;
+  color: #ffffffd6;
+  white-space: nowrap;
+}
+.links a {
+  position: relative;
+}
+.links a:is([aria-current], :hover) {
+  color: white;
+}
+.links a[aria-current]::after {
+  content: "";
+  position: absolute;
+  bottom: 1px;
+  width: 22px;
+  height: 2px;
+  border-radius: 4px;
+  background: var(--orange);
+}
+.links svg,
+.links .more,
+.tools .menu {
+  display: none;
+}
+.popup {
+  position: absolute;
+  inset-inline-end: max(var(--pad), 50% - 640px);
+  top: calc(100% + 6px);
+  padding: 8px;
+  background: #102220;
+  border: 1px solid #ffffff24;
+  border-radius: 18px;
+  box-shadow: 0 12px 36px #0003;
+  width: min(248px, 94vw);
+  font-size: 14px;
+}
+.popup:not([data-panel="search"]),
+.popup[data-panel="search"]:has([data-local]) {
+  max-height: calc(100dvh - 154px);
+  overflow: auto;
+}
+.popup[data-panel="search"] {
+  width: min(400px, 94vw);
+  padding: 12px;
+}
+.popup a {
+  justify-content: flex-start;
+  gap: 12px;
+  padding: 8px 12px;
+  border-radius: 12px;
+}
+@media (max-width: 1099px) {
+  .bar {
+    display: flex;
+    justify-content: space-between;
+  }
+  .header[data-top="true"] .links,
+  .links a:nth-child(n + 5) {
+    display: none;
+  }
+  .tools .menu,
+  .links .more,
+  .links svg {
+    display: flex;
+  }
+  .links {
+    position: fixed;
+    bottom: 0;
+    inset-inline: 0;
+    background: #102220f5;
+    backdrop-filter: blur(12px);
+    padding: 5px 4px calc(5px + env(safe-area-inset-bottom));
+    display: grid;
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+    gap: 0;
+  }
+  .links :is(a, button) {
+    flex-direction: column;
+    gap: 4px;
+    font-size: clamp(10px, 2.9vw, 13px);
+    line-height: 1.2;
+    min-height: 52px;
+    white-space: normal;
+    text-align: center;
+    overflow-wrap: anywhere;
+  }
+  .links :is([aria-current], [data-active="true"], [aria-expanded="true"]) svg {
+    color: #ff7544;
+  }
+  .links a[aria-current]::after {
+    display: none;
+  }
+  .header[data-top="false"] .popup[data-panel="menu"] {
+    position: fixed;
+    top: auto;
+    bottom: calc(70px + env(safe-area-inset-bottom));
+  }
+  :global(body):has(.header[data-top="false"]) {
+    padding-bottom: calc(76px + env(safe-area-inset-bottom));
+    background: #102220;
+  }
+  :global(html):has(.header[data-top="false"]) {
+    scroll-padding-bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+@media (max-width: 767px) {
+  .bar {
+    height: 56px;
+  }
+}
+@media (max-width: 419px) {
+  .header {
+    --pad: 8px;
+  }
+  .brand a:last-child {
+    margin-inline-start: -8px;
+  }
+}
+.popup[data-panel="search"] [class*="absolute"] {
+  min-width: 0;
+  inset-inline: 0;
+}
+.popup[data-panel="search"] [class*="max-h-"] {
+  max-height: calc(100dvh - 240px);
+}
+.popup[data-panel="search"] input {
+  font-size: 16px;
+  min-width: 0;
+}

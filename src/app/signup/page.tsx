@@ -6,7 +6,6 @@ import Image from "next/image";
 import { useSearchParams } from "next/navigation";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import { trackAnalyticsEvent, trackLead } from "@/lib/analytics";
-import GeneLogo from "@/components/brand/GeneLogo";
 import { safeInternalPath } from "@/lib/auth/pendingAction";
 
 const ORANGE = "#ff7a00";
@@ -185,25 +184,6 @@ function SignUpPageContent() {
         <div className="absolute inset-0 [box-shadow:inset_0_120px_140px_rgba(0,0,0,0.70)]" />
       </div>
 
-      <header className="sticky top-0 z-40 border-b border-white/10 bg-black/25 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center">
-            <GeneLogo imageClassName="h-auto w-[150px] sm:w-[180px]" priority />
-          </Link>
-
-          <nav className="flex items-center gap-6 text-sm text-white/75">
-            <Link className="hover:text-white" href="/">
-              {t("nav.home", "Home")}
-            </Link>
-            <Link className="hover:text-white" href="/offers">
-              {t("nav.offers", "Offers")}
-            </Link>
-            <Link className="hover:text-white" href="/pricing">
-              {t("nav.pricing", "Pricing")}
-            </Link>
-          </nav>
-        </div>
-      </header>
 
       <section className="mx-auto grid w-full max-w-7xl gap-10 px-6 py-14 md:grid-cols-[1.1fr,0.9fr]">
         <div className="pt-6">

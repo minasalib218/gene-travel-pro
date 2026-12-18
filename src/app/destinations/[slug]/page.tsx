@@ -2,7 +2,6 @@ import { publishedMedia } from "@/lib/published-media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Navbar from "@/components/Navbar";
 import { prisma } from "@/lib/db/client";
 import { parseDestinationRecord } from "@/lib/content/destinations";
 import { buildSeoMetadata, jsonLdScript, SITE_URL } from "@/lib/seo";
@@ -67,14 +66,13 @@ export default async function DestinationDetailPage({ params }: { params: { slug
           url: `${SITE_URL}/destinations/${destination.slug}`,
         })}
       />
-      <Navbar />
       <section className="relative min-h-[88svh] overflow-hidden">
         <div className="absolute inset-0">
           <Image src={destination.imageUrl || "/bg/home-hero.png"} alt={destination.title} fill priority className="object-cover" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(5,5,5,0.92)_0%,rgba(5,5,5,0.76)_38%,rgba(5,5,5,0.48)_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_75%_22%,rgba(255,122,0,0.28),transparent_22%),radial-gradient(circle_at_18%_80%,rgba(255,198,118,0.12),transparent_26%)]" />
         </div>
-        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-32 md:px-8 lg:pb-20">
+        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-8 lg:pb-20">
           <div className="grid gap-10 py-10 lg:grid-cols-[0.95fr_1.05fr] lg:items-end">
             <div className="max-w-2xl">
               <div className="text-xs uppercase tracking-[0.34em] text-[#ffc785]">Destination</div>

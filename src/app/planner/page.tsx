@@ -1,4 +1,3 @@
-import Navbar from "@/components/Navbar";
 import { createRouteClient } from "@/lib/supabase/server";
 import { redirect } from "next/navigation";
 
@@ -17,9 +16,8 @@ export default async function PlannerPage() {
   return (
     <main className="relative min-h-screen overflow-hidden bg-[#050505] text-white">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.18),transparent_30%),linear-gradient(180deg,#171717_0%,#0b0b0b_55%,#050505_100%)]" />
-      <Navbar />
 
-      <section className="mx-auto max-w-7xl px-5 pb-16 pt-32 md:px-8">
+      <section className="mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-8">
         <div className="grid gap-8 lg:grid-cols-[0.9fr_1.1fr]">
           <div className="rounded-[36px] border border-white/10 bg-white/[0.05] p-8 shadow-[0_30px_80px_rgba(0,0,0,0.45)] backdrop-blur-xl">
             <div className="text-xs uppercase tracking-[0.28em] text-[#ffb066]">Smart Planner</div>

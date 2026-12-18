@@ -1,7 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import Navbar from "@/components/Navbar";
 import { getPlanRules } from "@/lib/credits/planRules";
 import ProfileDashboard from "@/components/profile/ProfileDashboard";
 import { GET as getCustomerProfileResponse } from "@/app/api/profile/route";
@@ -431,7 +430,6 @@ export default async function ProfilePage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_bottom_left,rgba(255,210,160,0.08),transparent_32%)]" />
       </div>
 
-      <Navbar />
 
       <section className="relative z-10 mx-auto max-w-7xl px-6 pb-16 pt-28">
         <div className="overflow-hidden rounded-[42px] border border-white/12 bg-black/30 shadow-[0_40px_120px_rgba(0,0,0,0.55)] backdrop-blur-2xl">

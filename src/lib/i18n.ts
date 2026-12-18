@@ -14,6 +14,11 @@ export const DEFAULT_LANGUAGE: LanguageCode = "en";
 
 const english: Dictionary = {
   "nav.home": "Home",
+  "nav.events": "Events",
+  "nav.more": "More",
+  "nav.menu": "Menu",
+  "nav.profile": "Profile",
+  "nav.search": "Search",
   "nav.offers": "Offers",
   "nav.destinations": "Destinations",
   "nav.pricing": "Pricing",
@@ -167,6 +172,11 @@ const english: Dictionary = {
 
 const arabic: Dictionary = {
   "nav.home": "الرئيسية",
+  "nav.events": "الفعاليات",
+  "nav.more": "المزيد",
+  "nav.menu": "القائمة",
+  "nav.profile": "الملف الشخصي",
+  "nav.search": "بحث",
   "nav.offers": "العروض",
   "nav.destinations": "الوجهات",
   "nav.pricing": "الأسعار",
@@ -316,6 +326,11 @@ const arabic: Dictionary = {
 
 const french: Dictionary = {
   "nav.home": "Accueil",
+  "nav.events": "Événements",
+  "nav.more": "Plus",
+  "nav.menu": "Menu",
+  "nav.profile": "Profil",
+  "nav.search": "Rechercher",
   "nav.offers": "Offres",
   "nav.destinations": "Destinations",
   "nav.pricing": "Tarifs",
@@ -458,6 +473,11 @@ const french: Dictionary = {
 
 const spanish: Dictionary = {
   "nav.home": "Inicio",
+  "nav.events": "Eventos",
+  "nav.more": "Más",
+  "nav.menu": "Menú",
+  "nav.profile": "Perfil",
+  "nav.search": "Buscar",
   "nav.offers": "Ofertas",
   "nav.destinations": "Destinos",
   "nav.pricing": "Precios",

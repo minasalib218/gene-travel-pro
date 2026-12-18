@@ -1,5 +1,4 @@
 import { publishedMedia } from "@/lib/published-media";
-import Navbar from "@/components/Navbar";
 import CollectionShowcasePage, { type ListingCard } from "@/components/home/CollectionShowcasePage";
 import { prisma } from "@/lib/db/client";
 import { parseEventLiveRecord } from "@/lib/content/events-live";
@@ -52,7 +51,6 @@ export default async function EventsPage() {
 
   return (
     <>
-      <Navbar compact />
       <CollectionShowcasePage
         kind="events"
         title="Events worth traveling for"
