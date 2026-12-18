@@ -2,7 +2,6 @@ import Link from "next/link";
 import { redirect } from "next/navigation";
 import { ArrowLeft, Sparkles } from "lucide-react";
 import AffiliateWidgetHub from "@/components/planning/AffiliateWidgetHub";
-import GeneLogo from "@/components/brand/GeneLogo";
 import ProfileSidebarNav from "@/components/profile/ProfileSidebarNav";
 import ProfileMobileNav from "@/components/profile/ProfileMobileNav";
 import CreateTripFunnel from "@/components/profile/CreateTripFunnel";
@@ -23,16 +22,13 @@ export default async function CreatePlanPage() {
     <main className="min-h-screen overflow-x-hidden bg-[#050505] pb-24 text-white lg:pb-0">
       <div className="flex min-h-screen">
         <aside className="hidden w-[260px] shrink-0 border-r border-white/10 bg-[#07111a]/96 lg:block">
-          <div className="sticky top-0 flex h-screen flex-col overflow-y-auto">
-            <Link href="/" className="px-9 pb-6 pt-5">
-              <GeneLogo imageClassName="h-auto w-[150px]" priority />
-            </Link>
+          <div className="sticky top-16 flex h-[calc(100dvh-64px)] flex-col overflow-y-auto">
             <ProfileSidebarNav createPlanHref="/profile/create-plan" activePage="create-plan" />
           </div>
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07111a]/88 backdrop-blur-xl">
+          <header className="relative z-40 border-b border-white/10 bg-[#07111a]/88 backdrop-blur-xl">
             <div className="mx-auto flex min-h-[64px] max-w-7xl items-center justify-between gap-3 px-3 sm:px-5 lg:px-8">
               <Link href="/profile" className="inline-flex min-h-11 items-center gap-2 rounded-xl px-2 text-sm text-white/75 transition hover:text-white">
                 <ArrowLeft size={18} /> Profile

@@ -1,5 +1,4 @@
 import { publishedMedia } from "@/lib/published-media";
-import Navbar from "@/components/Navbar";
 import CollectionShowcasePage, { type ListingCard } from "@/components/home/CollectionShowcasePage";
 import { prisma } from "@/lib/db/client";
 import { parseOfferLiveRecord } from "@/lib/content/offers-live";
@@ -48,7 +47,6 @@ export default async function OffersPage() {
 
   return (
     <>
-      <Navbar compact />
       <CollectionShowcasePage
         kind="offers"
         title="Exclusive offers"

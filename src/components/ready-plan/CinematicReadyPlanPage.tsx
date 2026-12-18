@@ -3,8 +3,8 @@
 import { useMemo, useCallback, useEffect, useRef, useState, type TouchEvent } from "react";
 import Link from "next/link";
 import Image from "next/image";
-import { Check, ChevronLeft, ChevronRight, MapPin, Plane, X, Bookmark } from "lucide-react";
-import GeneLogo from "@/components/brand/GeneLogo";
+import { Check, ChevronRight, MapPin, Plane, X } from "lucide-react";
+import Navbar from "@/components/Navbar";
 import type {
   ReadyPlanContent,
   ReadyPlanTimelineItem as Activity,
@@ -296,6 +296,15 @@ function Experience({
   ].filter(Boolean);
   const more = rest.join(": ");
   return (
+    <>
+    {trackView && <Navbar topMenu favorite={
+          <ReadyPlanFavoriteButton
+            key={scope}
+            readyPlanId={planId}
+            initialSaved={state.favorite}
+            className="!h-11 !w-11 !border-0 !bg-transparent !shadow-none"
+          />
+        } />}
     <main className={styles.page}>
       {trackView && (
         <ReadyPlanViewTracker
@@ -305,22 +314,6 @@ function Experience({
           destination={overview.destinations}
         />
       )}
-      <header className={styles.top}>
-        <Link aria-label="All ready plans" href="/ready-plans">
-          <ChevronLeft />
-          <GeneLogo priority imageClassName="w-[68px] h-auto" />
-        </Link>
-        {trackView ? (
-          <ReadyPlanFavoriteButton
-            key={scope}
-            readyPlanId={planId}
-            initialSaved={state.favorite}
-            className={styles.favorite}
-          />
-        ) : (
-          <Bookmark />
-        )}
-      </header>
       <section className={styles.hero}>
         <Photo src={heroPhoto} backup={cover} hero />
         <div className={styles.heading}>
@@ -587,6 +580,7 @@ function Experience({
         ) : null}
       </dialog>
     </main>
+    </>
   );
 }
 function hotelListForDay(items: Activity[], flight?: string) {

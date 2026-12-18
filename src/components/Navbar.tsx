@@ -1,94 +1,179 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import ui from "./home/listings.module.css";
-import { Search, User } from "lucide-react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  CalendarDays,
+  ChevronLeft,
+  Compass,
+  Ellipsis,
+  Home,
+  Map,
+  Menu,
+  Search,
+  Tag,
+  Ticket,
+  User,
+  X,
+} from "lucide-react";
 import { useLanguage } from "@/components/i18n/LanguageProvider";
 import LanguageMenu from "@/components/i18n/LanguageMenu";
 import GeneLogo from "@/components/brand/GeneLogo";
 import GlobalSearch from "@/components/search/GlobalSearch";
-const nav=[
-  {href:"/",labelKey:"nav.home",fallback:"Home"},
-  {href:"/ready-plans",labelKey:"nav.readyPlans",fallback:"Ready Plans"},
-  {href:"/offers",labelKey:"nav.offers",fallback:"Offers"},
-  {href:"/destinations",labelKey:"nav.destinations",fallback:"Destinations"},
-  {href:"/pricing",labelKey:"nav.pricing",fallback:"Pricing"}
-];
-export default function Navbar({ compact = false }: { compact?: boolean } = {}){
-  const pathname=usePathname();
+import { trackLead } from "@/lib/analytics";
+import ui from "./Navbar.module.css";
+
+const links = [
+  ["/", "home", "Home", Home],
+  ["/ready-plans", "readyPlans", "Ready Plans", Map],
+  ["/offers", "offers", "Offers", Tag],
+  ["/destinations", "destinations", "Destinations", Compass],
+  ["/events", "events", "Events", CalendarDays],
+  ["/pricing", "pricing", "Pricing", Ticket],
+] as const;
+
+export function SiteNavigation() {
+  const path = usePathname();
+  // Home supplies local search. The itinerary supplies its own back and save actions.
+  if (path === "/" || /^\/(admin|auth|api)(\/|$)/.test(path) || path.startsWith("/ready-plans/")) return null;
+  return (
+    <Navbar
+      key={path}
+      topMenu={/^\/(profile|ai|ai-planner|planner|editor|plan-summary|signin|signup|payment|activate|firebase-account)(\/|$)/.test(
+        path,
+      )}
+    />
+  );
+}
+
+type Panel = "search" | "account" | "menu";
+export default function Navbar({
+  search,
+  favorite,
+  topMenu = false,
+}: {
+  search?: ReactNode;
+  favorite?: ReactNode;
+  topMenu?: boolean;
+}) {
+  const path = usePathname();
   const { t } = useLanguage();
-  if (compact) {
-    const links = [...nav.slice(0, 4), {href:"/events",labelKey:"nav.events",fallback:"Events"}, nav[4]];
-    return (
-      <header className={ui.header}>
-        <div className={ui.bar}>
-          <Link href="/" className={ui.logo}><GeneLogo imageClassName="h-auto w-[148px]" priority /></Link>
-          <nav aria-label="Main" className={ui.links}>
-            {links.map(item => (
-              <Link key={item.href} href={item.href} prefetch={false} aria-current={pathname === item.href ? "page" : undefined}>
-                {t(item.labelKey, item.fallback)}
-              </Link>
-            ))}
-          </nav>
-          <div className={ui.tools}>
-            <details className={ui.search}>
-              <summary aria-label="Search"><Search size={18} /></summary>
-              <div><GlobalSearch compact /></div>
-            </details>
-            <Link href="/profile" aria-label={t("nav.profile","Profile")}><User size={19}/></Link>
-            <LanguageMenu embedded />
-          </div>
-        </div>
-      </header>
-    );
-  }
-  return(<header className="fixed top-0 left-0 right-0 z-30 pointer-events-none">
-    <nav className="pointer-events-auto mx-3 mt-3 max-w-6xl rounded-[28px] bg-black/50 px-4 py-3 shadow-[0_10px_30px_rgba(0,0,0,0.6)] backdrop-blur-xl sm:mx-auto sm:mt-4 sm:rounded-full sm:px-6">
-      <div className="flex items-center justify-between gap-3">
-      <Link href="/" className="flex items-center select-none">
-        <GeneLogo />
-      </Link>
-      <div className="flex items-center gap-2 text-sm text-white/70 sm:gap-3 lg:hidden">
-        <Link
-          href="/profile"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/82 transition hover:bg-white/10"
-          aria-label={t("nav.profile", "Profile")}
-        >
-          <User size={16} />
-        </Link>
-        <LanguageMenu embedded />
-      </div>
-      <div className="hidden items-center gap-6 text-sm text-white/70 lg:flex">
-        {nav.map(it=>{const active=it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);return(
-          <Link key={it.href} aria-current={active ? "page" : undefined} href={it.href} className="group relative inline-flex flex-col items-center hover:text-white transition-colors duration-200">
-            <span className={active?"text-white":""}>{t(it.labelKey,it.fallback)}</span>
-            <span className={`mt-1 h-[2px] rounded-full bg-brand transition-all duration-300 ${active?"w-6":"w-0 group-hover:w-6"}`} />
-          </Link>
-        );})}
-        <Link
-          href="/profile"
-          className="flex h-10 w-10 items-center justify-center rounded-full border border-white/10 bg-white/5 text-white/82 transition hover:bg-white/10"
-          aria-label={t("nav.profile", "Profile")}
-        >
-          <User size={16} />
-        </Link>
-        <LanguageMenu embedded />
-      </div>
-      </div>
-      <div className="mt-2 hidden md:block lg:hidden">
-        <GlobalSearch compact />
-      </div>
-      <div className="mt-3 flex gap-2 overflow-x-auto pb-1 text-[11px] text-white/90 lg:hidden">
-        {nav.map(it=>{const active=it.href === "/" ? pathname === "/" : pathname.startsWith(it.href);return(
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const trigger = useRef<HTMLButtonElement | null>(null);
+  const popup = useRef<HTMLDivElement>(null);
+  const current = (href: string) => path === href || path.startsWith(href + "/");
+  const extraActive = links.slice(4).some(([href]) => current(href));
+  useEffect(() => {
+    if (!panel) return;
+    const dismiss = (e: Event) => {
+      const node = e.target as Node;
+      if (!popup.current?.contains(node) && !trigger.current?.contains(node)) setPanel(null);
+    };
+    const escape = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        setPanel(null);
+        trigger.current?.focus();
+      }
+    };
+    popup.current
+      ?.querySelector<HTMLElement>(panel === "search" ? "input" : "a")
+      ?.focus({ preventScroll: true });
+    document.addEventListener("keydown", escape);
+    document.addEventListener("pointerdown", dismiss);
+    document.addEventListener("focusin", dismiss);
+    return () => {
+      document.removeEventListener("keydown", escape);
+      document.removeEventListener("pointerdown", dismiss);
+      document.removeEventListener("focusin", dismiss);
+    };
+  }, [panel]);
+  const toggle = (name: Panel) => ({
+    type: "button" as const,
+    "aria-expanded": panel === name,
+    onClick: (e: React.MouseEvent<HTMLButtonElement>) => {
+      trigger.current = e.currentTarget;
+      setPanel(panel === name ? null : name);
+    },
+  });
+  const items = links.map(([href, key, title, Icon]) => (
+    <Link
+      key={href}
+      href={href}
+      prefetch={false}
+      aria-current={current(href) ? "page" : undefined}
+      onClick={() => {
+        setPanel(null);
+        if (path === "/" && href === "/pricing")
+          trackLead("ai_planner_started", {
+            source: "home_hero_top_cta",
+            contentName: "Plan Smarter With AI",
+          });
+      }}
+    >
+      <Icon size={19} aria-hidden />
+      <span>{t("nav." + key, title)}</span>
+    </Link>
+  ));
+  return (
+    <header className={ui.header} data-top={topMenu} data-plan={!!favorite}>
+      <div className={ui.bar}>
+        <div className={ui.brand}>
           <Link
-            key={it.href} aria-current={active ? "page" : undefined}
-            href={it.href}
-            className={`inline-flex min-h-11 items-center whitespace-nowrap rounded-full border px-3 py-2 transition ${active?"border-[#ff7a00]/55 bg-[#ff7a00]/20 text-white":"border-white/10 bg-white/5 hover:bg-white/10"}`}
+            href={favorite ? "/ready-plans" : "/"}
+            aria-label={favorite ? t("nav.readyPlans", "Ready Plans") : t("nav.home", "Home")}
           >
-            {t(it.labelKey,it.fallback)}
+            {favorite && <ChevronLeft className="shrink-0" size={18} />}
+            <GeneLogo imageClassName="h-auto w-[154px]" priority />
           </Link>
-        );})}
+        </div>
+        <nav className={ui.links} aria-label={t("nav.menu", "Menu")}>
+          {items}
+          {!topMenu && (
+            <button {...toggle("menu")} className={ui.more} data-active={extraActive}>
+              {panel === "menu" ? <X size={19} /> : <Ellipsis size={19} />}
+              <span>{t("nav.more", "More")}</span>
+            </button>
+          )}
+        </nav>
+        <div className={ui.tools}>
+          {favorite}
+          <button {...toggle("search")} aria-label={t("nav.search", "Search")}>
+            <Search size={19} />
+          </button>
+          <button
+            {...toggle("account")}
+            aria-label={t("nav.profile", "Profile")}
+            data-active={current("/profile")}
+          >
+            <User size={19} />
+          </button>
+          <LanguageMenu embedded />
+          {topMenu && (
+            <button {...toggle("menu")} className={ui.menu} aria-label={t("nav.menu", "Menu")}>
+              {panel === "menu" ? <X /> : <Menu />}
+            </button>
+          )}
+        </div>
+        {panel && (
+          <div
+            ref={popup}
+            className={ui.popup}
+            data-panel={panel}
+            onClick={(e) => {
+              if ((e.target as Element).closest("a")) setPanel(null);
+            }}
+          >
+            {panel === "menu" && (topMenu ? items : items.slice(4))}
+            {panel === "account" && (
+              <>
+                <Link href="/profile">{t("nav.profile", "Profile")}</Link>
+                <Link href={path === "/" ? "/signin?entry=home" : "/signin"}>{t("nav.login", "Login")}</Link>
+              </>
+            )}
+            {panel === "search" && (search ?? <GlobalSearch compact />)}
+          </div>
+        )}
       </div>
-    </nav>
-  </header>);
+    </header>
+  );
 }

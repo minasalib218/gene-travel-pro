@@ -1,5 +1,4 @@
 import { publishedMedia } from "@/lib/published-media";
-import Navbar from "@/components/Navbar";
 import CollectionShowcasePage, { type ListingCard } from "@/components/home/CollectionShowcasePage";
 import { prisma } from "@/lib/db/client";
 import { getDestinationSectionLabel, getDestinationTripStyleLabel, parseDestinationRecord } from "@/lib/content/destinations";
@@ -47,7 +46,6 @@ export default async function DestinationsPage() {
 
   return (
     <>
-      <Navbar compact />
       <CollectionShowcasePage
         kind="destinations"
         title="Explore the world"

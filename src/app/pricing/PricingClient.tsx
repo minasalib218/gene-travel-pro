@@ -228,22 +228,8 @@ export default function PricingPage() {
         <div className="absolute inset-0 bg-[radial-gradient(circle_at_20%_15%,rgba(255,122,0,0.22),transparent_40%)]" />
       </div>
 
-      <header className="sticky top-0 z-20 border-b border-white/10 bg-black/35 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-4">
-          <div className="flex items-center gap-3">
-            <div
-              className="h-9 w-9 rounded-full"
-              style={{
-                background: `linear-gradient(135deg, ${BRAND_ORANGE}, rgba(255,200,120,0.9))`,
-                boxShadow: "0 10px 30px rgba(255,122,0,0.25)",
-              }}
-            />
-            <div>
-              <div className="text-[11px] uppercase tracking-[0.28em] text-white/60">Gene Travel</div>
-              <div className="text-lg font-semibold">{t("pricing.headerTitle", "Pricing & Pass")}</div>
-            </div>
-          </div>
-
+      <div className="relative mx-auto max-w-7xl px-5 pt-5">
+        <div>
           <div className="flex flex-wrap items-center gap-3">
             <div className="rounded-full border border-white/10 bg-white/5 px-3 py-1.5 text-[11px] text-white/60">
               {currencyState.source === "live" ? "Current exchange rates" : "Estimated exchange rates"}
@@ -264,7 +250,7 @@ export default function PricingPage() {
             </div>
           </div>
         </div>
-      </header>
+      </div>
 
       <section className="mx-auto w-full max-w-6xl px-5 pb-16 pt-10">
         <div className="mb-10">

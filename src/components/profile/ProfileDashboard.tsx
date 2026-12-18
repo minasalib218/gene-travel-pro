@@ -24,7 +24,6 @@ import ProfileFavoritesClient from "./ProfileFavoritesClient";
 import ProfileSectionTracker from "./ProfileSectionTracker";
 import ProfileMobileNav from "./ProfileMobileNav";
 import ProfileSidebarNav from "./ProfileSidebarNav";
-import GeneLogo from "@/components/brand/GeneLogo";
 import GlobalSearch from "@/components/search/GlobalSearch";
 import ProfileYearTools from "./ProfileYearTools";
 
@@ -227,10 +226,7 @@ export default function ProfileDashboard({ data }: Props) {
       <ProfileSectionTracker />
       <div className="flex min-h-screen">
         <aside className="hidden w-[260px] shrink-0 border-r border-white/10 bg-[#07111a]/96 lg:block">
-          <div className="sticky top-0 flex h-screen flex-col overflow-y-auto">
-            <Link href="/" className="px-9 pb-6 pt-5">
-              <GeneLogo imageClassName="h-auto w-[150px]" priority />
-            </Link>
+          <div className="sticky top-16 flex h-[calc(100dvh-64px)] flex-col overflow-y-auto">
 
             <ProfileSidebarNav createPlanHref={createPlanHref} />
 
@@ -245,11 +241,8 @@ export default function ProfileDashboard({ data }: Props) {
         </aside>
 
         <div className="min-w-0 flex-1">
-          <header className="sticky top-0 z-40 border-b border-white/10 bg-[#07111a]/80 backdrop-blur-xl">
+          <header className="relative z-40 border-b border-white/10 bg-[#07111a]/80 backdrop-blur-xl">
             <div className="flex h-[62px] items-center gap-3 px-3 sm:h-[68px] sm:px-5 lg:h-[74px] lg:px-8">
-              <Link href="/" className="lg:hidden">
-                <GeneLogo imageClassName="h-auto w-[118px]" />
-              </Link>
               <div className="ml-auto flex min-w-0 flex-1 items-center justify-end gap-4">
                 <div className="hidden min-w-0 md:block">
                   <GlobalSearch scope="profile" placeholder="Search your trips, favorites, reminders..." />

@@ -3,7 +3,6 @@
 import Link from "next/link";
 import { useMemo } from "react";
 import { BarChart3, CalendarRange, CheckCircle2, CreditCard, Headphones, Sparkles } from "lucide-react";
-import GeneLogo from "@/components/brand/GeneLogo";
 
 type AiPageKey = "recommendation" | "dayByDay" | "analysis" | "booking" | "summary";
 
@@ -101,9 +100,6 @@ export default function AiSuiteFrame({ activePage, planId, children }: AiSuiteFr
         <div className="grid gap-6 xl:grid-cols-[136px_minmax(0,1fr)]">
           <aside className="hidden xl:block">
             <div className="sticky top-2 flex min-h-[calc(100vh-16px)] flex-col overflow-hidden rounded-[30px] border border-white/10 bg-black px-2.5 py-3 shadow-[0_24px_70px_rgba(0,0,0,0.34)]">
-              <Link href="/" className="mx-1 flex h-[104px] items-center justify-center">
-                <GeneLogo imageClassName="h-auto w-[84px]" />
-              </Link>
 
               <nav className="mt-6 space-y-3.5">
                 {navItems.map((item) => {
@@ -165,19 +161,19 @@ export default function AiSuiteFrame({ activePage, planId, children }: AiSuiteFr
         </div>
       </div>
 
-      <nav className="fixed inset-x-2 bottom-2 z-40 flex items-center justify-between gap-1 rounded-[20px] border border-white/10 bg-black/78 p-1 shadow-[0_20px_60px_rgba(0,0,0,0.42)] backdrop-blur-2xl xl:hidden [padding-bottom:max(0.25rem,env(safe-area-inset-bottom))]">
+      <nav aria-label="Trip tools" className="fixed inset-x-0 bottom-0 z-40 flex items-center overflow-x-auto bg-[#102220]/95 px-1 pt-1 pb-[calc(5px+env(safe-area-inset-bottom))] backdrop-blur-xl xl:hidden">
         {navItems.map((item) => {
           const active = item.key === activePage;
           return (
             <Link
               key={item.key}
               href={item.href}
-              className={`flex min-w-0 flex-1 flex-col items-center gap-0.5 rounded-[16px] px-1 py-1.5 text-center transition ${
-                active ? "bg-[#ff7a00]/14 text-[#ffd0a6]" : "text-white/58 hover:bg-white/8 hover:text-white"
+              aria-current={active ? "page" : undefined} className={`flex min-h-[52px] min-w-fit flex-1 flex-col items-center justify-center gap-1 rounded-[16px] px-1 py-1.5 text-center transition ${
+                active ? "bg-[#ff4f0f]/10 text-[#ff976f]" : "text-white/80 hover:bg-white/8 hover:text-white"
               }`}
             >
               <span className="flex h-5 w-5 items-center justify-center">{item.icon}</span>
-              <span className="truncate text-[8px] font-medium leading-3 tracking-[0.02em]">{item.mobileLabel}</span>
+              <span className="truncate text-[11px] font-medium leading-3 tracking-[0.02em]">{item.mobileLabel}</span>
             </Link>
           );
         })}

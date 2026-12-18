@@ -124,7 +124,7 @@ export default function PlanSummaryPage() {
       </div>
 
       {/* Top bar */}
-      <header className="sticky top-0 z-30 border-b border-white/10 bg-black/35 backdrop-blur-xl">
+      <header className="relative z-30 border-b border-white/10 bg-black/35 backdrop-blur-xl">
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-4">
           <div className="flex items-center gap-3">
             <div

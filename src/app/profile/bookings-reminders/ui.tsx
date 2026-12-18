@@ -15,7 +15,6 @@ import {
   Trash2,
   X,
 } from "lucide-react";
-import GeneLogo from "@/components/brand/GeneLogo";
 import ProfileSidebarNav from "@/components/profile/ProfileSidebarNav";
 import ProfileMobileNav from "@/components/profile/ProfileMobileNav";
 
@@ -287,14 +286,12 @@ export default function BookingsRemindersClient({ initialData }: Props) {
     <main className="min-h-screen bg-[#080d13] text-white">
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_78%_0%,rgba(255,122,0,.12),transparent_32%),radial-gradient(circle_at_10%_100%,rgba(25,84,112,.2),transparent_38%)]" />
       <div className="relative mx-auto grid min-h-screen max-w-[1540px] lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen border-r border-white/10 bg-[#09111a]/88 py-5 backdrop-blur-2xl lg:flex lg:flex-col">
-          <div className="px-7 pb-5"><GeneLogo /></div>
+        <aside className="sticky top-16 hidden h-screen border-r border-white/10 bg-[#09111a]/88 py-5 backdrop-blur-2xl lg:flex lg:flex-col">
           <ProfileSidebarNav createPlanHref="/profile/create-plan" activePage="bookings-reminders" />
         </aside>
 
         <div className="min-w-0 px-3 pb-28 pt-4 sm:px-6 lg:px-8 lg:pb-12">
           <header className="mb-6 flex items-center justify-between border-b border-white/10 pb-4 lg:hidden">
-            <GeneLogo />
             <Link href="/profile" className="rounded-full border border-white/12 px-4 py-2 text-xs font-semibold text-white/80">Profile</Link>
           </header>
 

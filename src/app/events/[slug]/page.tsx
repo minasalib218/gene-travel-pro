@@ -2,7 +2,6 @@ import { publishedMedia } from "@/lib/published-media";
 import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import Navbar from "@/components/Navbar";
 import { prisma } from "@/lib/db/client";
 import { parseEventLiveRecord } from "@/lib/content/events-live";
 import { buildSeoMetadata, jsonLdScript, SITE_URL } from "@/lib/seo";
@@ -68,14 +67,13 @@ export default async function EventDetailPage({ params }: { params: { slug: stri
           ],
         })}
       />
-      <Navbar />
       <section className="relative min-h-[88svh] overflow-hidden">
         <div className="absolute inset-0">
           <Image src={event.imageUrl || "/images/barcelona.jpg"} alt={event.title} fill priority className="object-cover" />
           <div className="absolute inset-0 bg-[linear-gradient(90deg,rgba(6,6,6,0.9)_0%,rgba(6,6,6,0.75)_40%,rgba(6,6,6,0.52)_100%)]" />
           <div className="absolute inset-0 bg-[radial-gradient(circle_at_70%_24%,rgba(255,122,0,0.22),transparent_22%)]" />
         </div>
-        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-32 md:px-8">
+        <div className="relative mx-auto max-w-7xl px-5 pb-16 pt-10 md:px-8">
           <div className="grid gap-10 lg:grid-cols-[1fr_0.9fr] lg:items-end">
             <div className="max-w-2xl">
               <div className="text-xs uppercase tracking-[0.32em] text-[#ffc785]">Event In {event.location || event.country}</div>

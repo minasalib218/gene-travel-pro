@@ -2,7 +2,6 @@
 
 import Link from "next/link";
 import { CalendarDays, CheckCircle2, CircleDollarSign, Gauge, Luggage, MapPin, PlaneTakeoff } from "lucide-react";
-import GeneLogo from "@/components/brand/GeneLogo";
 import ProfileSidebarNav from "@/components/profile/ProfileSidebarNav";
 import ProfileMobileNav from "@/components/profile/ProfileMobileNav";
 import type { ControlCentreTripOverview } from "@/lib/control-centre/repository";
@@ -35,13 +34,12 @@ export default function ControlCentreClient({ name, trips }: { name: string; tri
     <main className="min-h-screen overflow-x-hidden bg-[#071019] text-white">
       <div className="fixed inset-0 pointer-events-none bg-[radial-gradient(circle_at_80%_0%,rgba(255,122,0,.15),transparent_32%),radial-gradient(circle_at_5%_100%,rgba(16,91,122,.2),transparent_42%)]" />
       <div className="relative mx-auto grid min-h-screen max-w-[1540px] lg:grid-cols-[250px_minmax(0,1fr)]">
-        <aside className="sticky top-0 hidden h-screen border-r border-white/10 bg-[#08111a]/90 py-5 backdrop-blur-2xl lg:flex lg:flex-col">
-          <div className="px-7 pb-5"><GeneLogo /></div>
+        <aside className="sticky top-16 hidden h-screen border-r border-white/10 bg-[#08111a]/90 py-5 backdrop-blur-2xl lg:flex lg:flex-col">
           <ProfileSidebarNav createPlanHref="/profile/create-plan" activePage="control-centre" showControlCentre />
         </aside>
 
         <div className="min-w-0 px-3 pb-24 pt-4 sm:px-6 lg:px-8 lg:pb-12">
-          <header className="mb-6 flex items-center justify-between border-b border-white/10 pb-4 lg:hidden"><GeneLogo /><Link href="/profile/trips" className="rounded-full border border-white/12 px-4 py-2 text-xs font-semibold">My Trips</Link></header>
+          <header className="mb-6 flex items-center justify-between border-b border-white/10 pb-4 lg:hidden"><Link href="/profile/trips" className="rounded-full border border-white/12 px-4 py-2 text-xs font-semibold">My Trips</Link></header>
           <section className="mb-8">
             <div className="text-[10px] font-black uppercase tracking-[.22em] text-[#ff8a1d]">Welcome, {name}</div>
             <h1 className="mt-2 font-serif text-4xl sm:text-5xl">Trip Control Centre</h1>
