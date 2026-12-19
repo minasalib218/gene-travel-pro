@@ -23,3 +23,21 @@ public/images/**/*.txt
 .vercel/
 
 .codex-*.log
+# Local configuration, key material and accidental copies at any depth
+.env*
+**/.env*
+.envrc
+*.env
+*.env.*
+*.pem
+*.p12
+*.pfx
+*.key
+*service-account*.json
+*firebase-adminsdk*.json
+*.sql.gz
+*.dump
+*.bak
+**/.vercel/
+public/**/*_files/
+!/.env.example

@@ -38,6 +38,7 @@ async function publicSearch(query: string) {
       "ready_plans",
       () =>
         prisma.readyPlan.findMany({
+          select: { id: true, slug: true, title: true, destination: true, subtitle: true },
           where: {
             status: "PUBLISHED",
             OR: [
@@ -56,6 +57,7 @@ async function publicSearch(query: string) {
       "destinations",
       () =>
         prisma.destination.findMany({
+          select: { id: true, slug: true, title: true, section: true },
           where: {
             status: "published",
             OR: [
@@ -73,6 +75,7 @@ async function publicSearch(query: string) {
       "offers",
       () =>
         prisma.offer.findMany({
+          select: { id: true, slug: true, title: true, location: true, startingPrice: true },
           where: {
             status: "published",
             AND: [
@@ -101,6 +104,7 @@ async function publicSearch(query: string) {
       "events",
       () =>
         prisma.event.findMany({
+          select: { id: true, slug: true, title: true, location: true, dateRange: true },
           where: {
             status: "published",
             AND: [
