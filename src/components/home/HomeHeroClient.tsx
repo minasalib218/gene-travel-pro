@@ -511,7 +511,7 @@ export default function HomeHeroClient({
                       prefetch={false} href={card.href}
                       className="rounded-[18px] border border-white/10 bg-white/5 px-4 py-3 transition hover:bg-white/10"
                     >
-                      <div className="text-sm font-semibold text-white">{headline(card.title)}</div>
+                      <div className="text-sm font-semibold text-white">{card.href.startsWith("/ready-plans/") ? card.title : headline(card.title)}</div>
                       <div className="mt-1 text-xs text-white/58">{card.subtitle}</div>
                     </Link>
                   ))}
@@ -536,7 +536,7 @@ export default function HomeHeroClient({
                 <p className="mt-3 max-w-md text-base leading-6 text-white/95">
                   {t("home.hero.description","Discover handpicked travel plans and customize your next escape around your style.")}
                 </p>
-                <div className="mt-4 text-xl font-semibold leading-tight" title={activeSlide.title}>{headline(activeSlide.title)}</div>
+                <div className="mt-4 text-xl font-semibold leading-tight" title={activeSlide.title}>{activeSlide.title}</div>
                 <div className="mt-1 text-sm text-white/95">
                   {[activeSlide.eyebrow, activeSlide.meta, activeSlide.price].filter(Boolean).join(" · ")}
                 </div>
@@ -582,7 +582,7 @@ export default function HomeHeroClient({
                         <HomeFavoriteButton item={{ kind: "ready_plan", id: card.id, title: card.title, subtitle: card.eyebrow, image: card.image, href: card.href }} />
                       ) : null}
                       <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/85 to-transparent p-3 pt-7 md:p-4 md:pt-7" title={card.title}>
-                        <div className="line-clamp-2 text-base font-semibold leading-tight text-white md:text-xl">{headline(card.title, 28)}</div>
+                        <div className="text-sm font-semibold leading-tight text-white md:text-lg">{card.title}</div>
                         <div className="mt-1 line-clamp-2 text-xs text-white/90">{card.meta || card.eyebrow}</div>
                       </div>
                     </Link>

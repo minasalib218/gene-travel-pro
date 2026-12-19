@@ -2,6 +2,43 @@ import { unstable_cache } from "next/cache";
 import { cdnImage } from "./cdn-image";
 import localPhotos from "./local-images.json";
 // Public rendering only. Keep the CMS originals intact for future recovery.
+// Match each published upload by its immutable filename. New CMS uploads keep their own URLs.
+const planPhotos: Record<string, string> = {
+  "9492b505-4772-4164-8055-589a1f49060f.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531494/gene-travel/static/05ded9b3965c488de73c46158cd03753.jpg",
+  "84b4807a-3256-4206-b492-3f18f594de6c.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531494/gene-travel/static/05ded9b3965c488de73c46158cd03753.jpg",
+  "b7001b44-85a9-4d5d-9548-0f9fd637812a.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531494/gene-travel/static/05ded9b3965c488de73c46158cd03753.jpg",
+  "18105519-5e4f-49c5-bdf8-9e3a3bd8beb3.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683954/gene-travel/ready-plans/plan-1-hero.jpg",
+  "fb4afd02-efed-4688-9c54-bac8090ddaed.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683959/gene-travel/ready-plans/plan-1-card.jpg",
+  "31c37a5c-9065-41fa-b19f-5c6829fa0ee2.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683954/gene-travel/ready-plans/plan-1-hero.jpg",
+  "5888b533-6011-4a97-b491-d9b8ac42ac8a.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531513/gene-travel/static/b19c9302f6af0494ee2e46db5bb465c9.jpg",
+  "ce50b665-3a71-4f2d-a4bb-dcc4e4d46ec4.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683962/gene-travel/ready-plans/plan-2-card.jpg",
+  "19b1ad0b-0095-4ebc-a7d1-1ef01b0fb533.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531513/gene-travel/static/b19c9302f6af0494ee2e46db5bb465c9.jpg",
+  "9a2bba67-5e84-4783-8993-7f60ec5f509f.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531463/gene-travel/static/2c3236d0c9bbb74a78367addc7377d5f.jpg",
+  "a75a0fca-1f50-43f1-9ade-d81aeedef790.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531463/gene-travel/static/2c3236d0c9bbb74a78367addc7377d5f.jpg",
+  "6427b947-1bf2-40ef-b64f-935da264a0af.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531463/gene-travel/static/2c3236d0c9bbb74a78367addc7377d5f.jpg",
+  "840d3b38-71b7-4082-8fad-010aeea73e7d.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531343/gene-travel/static/82e04c007b9d346d236a2c856d32df22.jpg",
+  "88f335da-5904-46c7-8f99-830d05b87146.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531343/gene-travel/static/82e04c007b9d346d236a2c856d32df22.jpg",
+  "48b617f5-866f-4501-b083-e013bcec2be9.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531343/gene-travel/static/82e04c007b9d346d236a2c856d32df22.jpg",
+  "aaa4f302-86ba-4977-81a2-5be60552d4f5.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683934/gene-travel/ready-plans/venice-gondola.jpg",
+  "0d3326c6-0274-442a-a36a-f9441a256be1.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683934/gene-travel/ready-plans/venice-gondola.jpg",
+  "4571b98b-cf7a-4169-88ea-1c0c4eaa05d8.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683934/gene-travel/ready-plans/venice-gondola.jpg",
+  "14608ce8-67c4-484f-908c-c8e3b3ff96f5.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531376/gene-travel/static/f13cbd08dbb7736481a40e3f29d9aafc.jpg",
+  "2bec6ac9-f75e-4f85-9835-da4642b78fc0.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683970/gene-travel/ready-plans/plan-6-card.jpg",
+  "811a9243-ea7d-4b32-84c1-a705a2a7b117.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531376/gene-travel/static/f13cbd08dbb7736481a40e3f29d9aafc.jpg",
+  "a9263cfd-90b1-4248-9a0d-4665cf7e8220.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531402/gene-travel/static/2a989a9af37ed329ef5e21ac1b8e8d44.jpg",
+  "8f71a5ef-25a0-402a-b86b-43f5d31f8186.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531265/gene-travel/static/af4c85135607e0304c9cfaa4151e817d.jpg",
+  "f1f38a80-789f-4202-a4d4-e0a3b78a076b.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531402/gene-travel/static/2a989a9af37ed329ef5e21ac1b8e8d44.jpg",
+  "837694ea-c47e-4bef-9c15-b81c44df07ff.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683978/gene-travel/ready-plans/plan-8-hero.jpg",
+  "39a10b53-75b3-42f2-9267-fc1f4cf97def.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531321/gene-travel/static/c0666407ac088d7f7969c6e3463ac3f4.jpg",
+  "d18382bd-fc60-4cb9-8efb-53efec818b9b.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683978/gene-travel/ready-plans/plan-8-hero.jpg",
+  "510e6498-fe94-4cbc-a3d6-36628b45d55c.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531434/gene-travel/static/49828b0a5414eee2eb95a9a9c48f05d2.jpg",
+  "ea543e30-214c-440f-9db3-730a9977d648.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683974/gene-travel/ready-plans/plan-9-card.jpg",
+  "8dcc3ff0-ea3d-4ad8-ba57-8c5626f027ce.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531434/gene-travel/static/49828b0a5414eee2eb95a9a9c48f05d2.jpg",
+  "0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506835/gene-travel/ready-plans/0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg",
+  "161d6068-769e-487c-906b-2e229ff47c45.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506835/gene-travel/ready-plans/0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg",
+  "81accec7-38f6-4a7e-aaf9-38e26be1ed78.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506835/gene-travel/ready-plans/0494261f-c55e-4a89-abe9-a221ac0bbc9a.jpg"
+};
+
 const mirrors: Record<string,string> = {
   "1d4be7b3-a5f8-4646-b7b9-0e0ff656354f.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797506942/gene-travel/destinations/2edb5cf4-06ce-4b74-98b9-bbfc6f3b7aa7.jpg",
   "fee077ba-c77e-4d47-a28a-e365420e7c0c.webp": "https://res.cloudinary.com/trw9psan/image/upload/v1797506825/gene-travel/destinations/2f07823f-503e-4568-b0a6-a5f616d25789.webp",
@@ -144,6 +181,9 @@ export function resolveMedia(online: boolean) {
     if (!url) return backup;
     if (!url.startsWith(source)) return cdnImage(url) ?? url;
     const filename = url.split(/[?#]/)[0].split("/").pop() || "";
+    if (url.startsWith(source + "ready-plans/") && Object.prototype.hasOwnProperty.call(planPhotos, filename)) {
+      return planPhotos[filename];
+    }
     if(Object.prototype.hasOwnProperty.call(localPhotos,filename)){
       // Next matches public files using encodeURI, including literal &, + and commas.
       const path = localPhotos[filename as keyof typeof localPhotos];

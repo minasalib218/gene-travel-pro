@@ -1,4 +1,4 @@
-import { headline, tripMeta, displayPrice } from "@/lib/card-copy";
+import { tripMeta, displayPrice } from "@/lib/card-copy";
 import { publishedMedia } from "@/lib/published-media";
 import { getPublishedPlanCards } from "@/lib/published-plan-cards";
 import Navbar from "@/components/Navbar";
@@ -26,10 +26,10 @@ export default async function ReadyPlansPage() {
 
   const cards: ListingCard[] = plans.map((plan) => ({
     id: plan.id,
-    title: headline(plan.title),
+    title: plan.title,
     location: plan.destination,
     href: `/ready-plans/${encodeURIComponent(plan.slug || plan.id)}`,
-    image: planImage(plan.heroImage, plan.coverImage),
+    image: planImage(plan.coverImage, plan.heroImage),
     duration: tripMeta(plan.daysCount),
     styles: plan.style?.split(",").map((style) => style.trim()).filter(Boolean),
     price: plan.priceFrom != null && plan.priceFrom > 0
