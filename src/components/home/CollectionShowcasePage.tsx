@@ -4,7 +4,7 @@ import { prisma } from "@/lib/db/client";
 import ListingGrid from "./ListingGrid";
 import ui from "./listings.module.css";
 
-export type ListingKind = "destinations" | "offers" | "events";
+export type ListingKind = "destinations" | "offers" | "events" | "ready-plans";
 export type ListingCard = {
   id: string;
   title: string;
@@ -28,6 +28,13 @@ async function savedIds(kind: ListingKind, cards: ListingCard[]) {
       data: { user },
     } = await createRouteClient().auth.getUser();
     if (!user) return [];
+    if (kind === "ready-plans") {
+      const rows = await prisma.favoritePlan.findMany({
+        where: { userId: user.id, readyPlanId: { in: cards.map((c) => c.id) } },
+        select: { readyPlanId: true },
+      });
+      return rows.map((row) => row.readyPlanId);
+    }
     if (kind === "destinations") {
       const rows = await prisma.favoriteDestination.findMany({
         where: { userId: user.id, destinationId: { in: cards.map((c) => c.id) } },
