@@ -38,6 +38,7 @@ async function publicSearch(query: string) {
       "ready_plans",
       () =>
         prisma.readyPlan.findMany({
+          select: { id: true, slug: true, title: true, destination: true, subtitle: true },
           where: {
             status: "PUBLISHED",
             OR: [
@@ -56,6 +57,7 @@ async function publicSearch(query: string) {
       "destinations",
       () =>
         prisma.destination.findMany({
+          select: { id: true, slug: true, title: true, section: true },
           where: {
             status: "published",
             OR: [
@@ -73,6 +75,7 @@ async function publicSearch(query: string) {
       "offers",
       () =>
         prisma.offer.findMany({
+          select: { id: true, slug: true, title: true, location: true, startingPrice: true },
           where: {
             status: "published",
             AND: [
@@ -101,6 +104,7 @@ async function publicSearch(query: string) {
       "events",
       () =>
         prisma.event.findMany({
+          select: { id: true, slug: true, title: true, location: true, dateRange: true },
           where: {
             status: "published",
             AND: [
@@ -169,8 +173,8 @@ async function profileSearch(query: string) {
 
   const userId = data.user.id;
   const [plans, savedItems, reminders, bookings] = await Promise.all([
-    prisma.plan
-      .findMany({
+    prisma.plan.findMany({
+          select: { id: true, title: true, destination: true, status: true },
         where: {
           userId,
           OR: [
@@ -186,6 +190,7 @@ async function profileSearch(query: string) {
       "wishlist_items",
       () =>
         prisma.wishlistItem.findMany({
+          select: { id: true, title: true, destination: true, provider: true, itemType: true, href: true },
           where: {
             userId,
             status: { not: "REMOVED" },
@@ -204,6 +209,7 @@ async function profileSearch(query: string) {
       "travel_reminders",
       () =>
         prisma.travelReminder.findMany({
+          select: { id: true, title: true, tripName: true, reminderType: true },
           where: {
             userId,
             OR: [
@@ -221,6 +227,7 @@ async function profileSearch(query: string) {
       "bookings",
       () =>
         prisma.booking.findMany({
+          select: { id: true, providerBookingId: true, provider: true, status: true },
           where: {
             userId,
             OR: [
@@ -251,7 +258,7 @@ async function profileSearch(query: string) {
         type: "favorite",
         title: item.title,
         subtitle: item.destination || item.provider || item.itemType,
-        href: item.href && item.href.startsWith("/") ? item.href : "/profile#favorite-items",
+        href: item.href && item.href.startsWith("/") && !item.href.startsWith("//") && !item.href.includes("\\") ? item.href : "/profile#favorite-items",
       })),
       ...reminders.map((reminder): SearchResult => ({
         id: reminder.id,
@@ -284,13 +291,13 @@ async function search(req: NextRequest) {
       const profile = await profileSearch(query);
       return NextResponse.json(
         { ok: profile.status === 200, results: profile.results },
-        { status: profile.status },
+        { status: profile.status, headers: { "Cache-Control": "private, no-store" } },
       );
     }
 
     return NextResponse.json({ ok: true, results: await publicSearch(query) });
   } catch (error) {
-    console.error("search error:", error);
+    console.error("Search unavailable");
     return NextResponse.json({ ok: false, results: [] }, { status: 500 });
   }
 }

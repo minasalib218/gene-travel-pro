@@ -47,7 +47,7 @@ export default function ReadyPlansList({
   createLabel = "Create Ready Plan",
   editBasePath = "/admin/ready-plans",
 }: {
-  initialPlans: ReadyPlanRecord[];
+  initialPlans: (ReadyPlanRecord & { snapshot?: boolean })[];
   eyebrow?: string;
   title?: string;
   description?: string;
@@ -82,7 +82,8 @@ export default function ReadyPlansList({
     };
   }, []);
 
-  function hasPublicSnapshot(plan: ReadyPlanRecord) {
+  function hasPublicSnapshot(plan: ReadyPlanRecord & { snapshot?: boolean }) {
+    if (typeof plan.snapshot === "boolean") return plan.snapshot;
     const content = plan.contentJson;
     if (!content || typeof content !== "object") return false;
     const publicHtml = (content as { publicHtml?: unknown }).publicHtml;
@@ -180,7 +181,7 @@ export default function ReadyPlansList({
             <div className="relative h-48 bg-black/30">
               {plan.heroImage || plan.coverImage ? (
                 <img
-                  src={plan.heroImage || plan.coverImage || ""}
+                  loading="lazy" decoding="async" src={plan.heroImage || plan.coverImage || ""}
                   alt={plan.title}
                   className="h-full w-full object-cover"
                 />
@@ -263,17 +264,17 @@ export default function ReadyPlansList({
 
 function formatBytes(bytes: number) {
   if (!Number.isFinite(bytes) || bytes <= 0) return "0 MB";
-  const mb = bytes / 1024 / 1024;
-  if (mb < 1024) return `${mb.toFixed(mb >= 100 ? 0 : 1)} MB`;
-  return `${(mb / 1024).toFixed(2)} GB`;
+  const mb = bytes / 1000 / 1000;
+  if (mb < 1000) return `${mb.toFixed(mb >= 100 ? 0 : 1)} MB`;
+  return `${(mb / 1000).toFixed(2)} GB`;
 }
 
 function StorageUsagePanel({ usage, error }: { usage: StorageUsage | null; error: string }) {
   const percent = usage ? Math.min(100, Math.max(0, usage.percentUsed)) : 0;
   const statusText = usage
     ? usage.canAddReadyPlans
-      ? "Storage is healthy. You can add more Ready Plans."
-      : "Storage is high. Optimize images before adding more Ready Plans."
+      ? "Project file storage is below the 80% alert threshold."
+      : "Storage is above the 80% alert threshold. Keep new photos on Cloudinary."
     : error
       ? "Could not read Supabase storage usage."
       : "Checking Supabase storage usage...";
@@ -282,15 +283,19 @@ function StorageUsagePanel({ usage, error }: { usage: StorageUsage | null; error
     <div className="rounded-[30px] border border-white/10 bg-[linear-gradient(135deg,rgba(255,122,0,0.12),rgba(255,255,255,0.04))] p-5 backdrop-blur-xl">
       <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
         <div>
-          <div className="text-xs uppercase tracking-[0.24em] text-[#ffb066]">Supabase Storage</div>
+          <div className="text-xs uppercase tracking-[0.24em] text-[#ffb066]">Supabase project storage</div>
           <h3 className="mt-2 text-2xl font-semibold text-white">
             {usage ? `${percent.toFixed(1)}% used` : "Storage check"}
           </h3>
           <p className="mt-2 text-sm text-white/62">{statusText}</p>
+          <p className="mt-2 text-sm text-white/70">
+            Updated every 15 minutes. Monthly transfer is separate.{" "}
+            <a className="underline" href="https://supabase.com/dashboard/org/_/usage" target="_blank" rel="noopener noreferrer">Check egress and billing limits</a>
+          </p>
           {usage ? (
             <p className="mt-1 text-xs text-white/42">
               {formatBytes(usage.usedBytes)} of {formatBytes(usage.limitBytes)}
-              {usage.limitSource === "default" ? " · default 1 GB limit, set SUPABASE_STORAGE_LIMIT_MB if your Supabase plan is different" : ""}
+              {usage.limitSource === "default" ? " · default 1 GB limit" : ""}
             </p>
           ) : error ? (
             <p className="mt-1 text-xs text-red-200/75">{error}</p>

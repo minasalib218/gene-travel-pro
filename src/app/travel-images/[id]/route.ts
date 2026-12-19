@@ -9,6 +9,7 @@ export async function GET(_request:Request,{params}:{params:{id:string}}) {
   return new Response(new Uint8Array(image.content),{headers:{
     "Content-Type":image.mime, "X-Content-Type-Options":"nosniff",
     "Content-Security-Policy":"default-src 'none'; sandbox",
+    "Vercel-CDN-Cache-Control":"public, s-maxage=2592000",
     "Cache-Control":"public, max-age=31536000, immutable"
   }});
 }
