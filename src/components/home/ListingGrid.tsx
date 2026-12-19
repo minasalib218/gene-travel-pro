@@ -46,12 +46,14 @@ function priceBand(price?: string) {
 
 function filtersFor(kind: ListingKind) {
   const location = {
-    label: kind === "destinations" ? "Region" : kind === "offers" ? "Destination" : "Location",
+    label: kind === "destinations" ? "Region" : kind === "offers" || kind === "ready-plans" ? "Destination" : "Location",
     icon: kind === "destinations" ? Globe2 : MapPin,
     values: (c: ListingCard) => [clean(c.location)],
   };
   const style = { label: "Travel style", icon: Compass, values: (c: ListingCard) => c.styles || [] };
   if (kind === "destinations") return [location, style];
+  if (kind === "ready-plans")
+    return [location, style, { label: "Duration", icon: CalendarDays, values: (c: ListingCard) => [c.duration || ""] }];
   if (kind === "offers")
     return [
       location,
@@ -120,13 +122,15 @@ export default function ListingGrid({
   const visible = cards.filter((c) =>
     filters.every((f) => !selected[f.label] || f.values(c).includes(selected[f.label])),
   );
-  const noun = kind.slice(0, -1);
+  const plans = kind === "ready-plans";
+  const plural = plans ? "ready plans" : kind;
+  const noun = plural.slice(0, -1);
   async function toggle(card: ListingCard) {
     if (pending.includes(card.id)) return;
     const add = !saved.has(card.id);
     const destination = kind === "destinations";
-    const endpoint = destination ? "/api/profile/destinations" : "/api/profile/wishlist";
-    const payload = destination
+    const endpoint = plans ? "/api/profile/favorites" : destination ? "/api/profile/destinations" : "/api/profile/wishlist";
+    const payload = plans ? { readyPlanId: card.id } : destination
       ? { destinationId: card.id }
       : {
           itemType: "other",
@@ -151,7 +155,9 @@ export default function ListingGrid({
           try {
             localStorage.setItem(
               "gene.pendingAction",
-              JSON.stringify({
+              JSON.stringify(plans ? {
+                type: "favorite_ready_plan", readyPlanId: card.id, returnTo, createdAt: Date.now(),
+              } : {
                 type: "home_favorite",
                 endpoint,
                 method: "POST",
@@ -173,7 +179,9 @@ export default function ListingGrid({
         return next;
       });
       window.dispatchEvent(
-        new CustomEvent("gene:home-favorite-change", {
+        plans ? new CustomEvent("gene:ready-plan-favorite-change", {
+          detail: { readyPlanId: card.id, saved: add },
+        }) : new CustomEvent("gene:home-favorite-change", {
           detail: { kind: noun, id: card.id, href: card.href, title: card.title, saved: add },
         }),
       );
@@ -213,11 +221,11 @@ export default function ListingGrid({
           )}
         </div>
         <span className={ui.count} aria-live="polite">
-          {visible.length} {visible.length === 1 ? noun : kind}
+          {visible.length} {visible.length === 1 ? noun : plural}
         </span>
       </div>
       {error && <p role="alert">{error}</p>}
-      <section className={ui.grid} id={"all-" + kind} aria-label={kind}>
+      <section className={ui.grid} id={"all-" + kind} aria-label={plural}>
         {visible.map((card) => {
           const isSaved = saved.has(card.id);
           const duration = (card.duration || card.title.match(durationPattern)?.[0])?.replace(
@@ -225,7 +233,7 @@ export default function ListingGrid({
             (_, n, unit) => n + " " + unit.toLowerCase() + (n === "1" ? "" : "s"),
           );
           const details =
-            kind === "destinations"
+            kind === "destinations" || plans
               ? [card.styles?.[0], duration].filter(Boolean).join(" · ")
               : card.date || duration;
           return (
@@ -243,9 +251,9 @@ export default function ListingGrid({
                   {details && <div className={ui.meta}>{details}</div>}
                   {kind !== "destinations" && (
                     <div className={ui.bottom}>
-                      {card.price && <strong>{displayPrice(card.price)}</strong>}
+                      {card.price && <strong>{plans ? "From " : ""}{displayPrice(card.price)}</strong>}
                       <span className={ui.action}>
-                        View {kind === "events" ? "Event" : "Offer"} <ArrowUpRight size={15} aria-hidden />
+                        View {plans ? "Plan" : kind === "events" ? "Event" : "Offer"} <ArrowUpRight size={15} aria-hidden />
                       </span>
                     </div>
                   )}
@@ -271,11 +279,11 @@ export default function ListingGrid({
             <>
               No matches for these filters.{" "}
               <button className={ui.clear} onClick={() => setSelected({})}>
-                Show all {kind}
+                Show all {plural}
               </button>
             </>
           ) : (
-            "No " + kind + " are available right now."
+            "No " + plural + " are available right now."
           )}
         </div>
       )}
