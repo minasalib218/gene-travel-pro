@@ -241,7 +241,7 @@ export default function ListingGrid({
               <Link href={card.href} prefetch={false} aria-label={card.title} className={ui.link}>
                 <Picture card={card} />
                 <div className={ui.body}>
-                  <h2 title={card.title}>{compactTitle(card.title)}</h2>
+                  <h2 className={plans ? ui.planTitle : undefined} title={card.title}>{plans ? card.title : compactTitle(card.title)}</h2>
                   {card.location && (
                     <div className={ui.location}>
                       <MapPin size={14} aria-hidden />

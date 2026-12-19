@@ -503,3 +503,10 @@
     width: 100%;
   }
 }
+
+/* Keep the complete published trip title visible on narrow cards. */
+.body h2.planTitle {
+  display: block;
+  overflow: visible;
+  -webkit-line-clamp: unset;
+}
