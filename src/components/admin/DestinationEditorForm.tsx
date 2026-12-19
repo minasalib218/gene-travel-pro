@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { destinationSections, destinationTripStyles, type DestinationRecord } from "@/lib/content/destinations";
+import { AdminSignInForm } from "@/app/admin/login/AdminLoginClient";
 import AdminImageUploadField from "./AdminImageUploadField";
 
 export default function DestinationEditorForm({
@@ -16,6 +17,7 @@ export default function DestinationEditorForm({
   const [draft, setDraft] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [message, setMessage] = useState("");
+  const [retry, setRetry] = useState<"draft" | "published" | "remove" | null>(null);
   const selectedTripStyles = Array.isArray(draft.tripStyles) ? draft.tripStyles : [];
 
   function toggleTripStyle(value: DestinationRecord["tripStyles"][number]) {
@@ -30,6 +32,7 @@ export default function DestinationEditorForm({
 
   async function save(status?: DestinationRecord["status"]) {
     setSaving(true);
+    setRetry(null);
     setMessage("");
     try {
       const response = await fetch(mode === "create" ? "/api/admin/destinations" : `/api/admin/destinations/${draft.id}`, {
@@ -38,6 +41,11 @@ export default function DestinationEditorForm({
         body: JSON.stringify({ ...draft, status: status ?? draft.status }),
       });
       const data = await response.json().catch(() => ({}));
+      // Only retry a request explicitly rejected before the database write.
+      if (needsLogin(response.status, data?.code)) {
+        setRetry(status === "published" ? "published" : "draft");
+        return;
+      }
       if (!response.ok || !data?.ok) throw new Error(data?.code || "SAVE_FAILED");
       if (mode === "create") {
         router.push(`/admin/destinations/${data.id}/edit`);
@@ -58,11 +66,16 @@ export default function DestinationEditorForm({
       router.push("/admin/destinations");
       return;
     }
+    setRetry(null);
     if (!window.confirm("Remove this destination?")) return;
     setSaving(true);
     try {
       const response = await fetch(`/api/admin/destinations/${draft.id}`, { method: "DELETE" });
       const data = await response.json().catch(() => ({}));
+      if (needsLogin(response.status, data?.code)) {
+        setRetry("remove");
+        return;
+      }
       if (!response.ok || !data?.ok) throw new Error(data?.code || "DELETE_FAILED");
       router.push("/admin/destinations");
       router.refresh();
@@ -83,12 +96,30 @@ export default function DestinationEditorForm({
             <p className="mt-3 text-sm text-white/60">Control the published destination card without changing the public Gene feel.</p>
           </div>
           <div className="flex flex-wrap gap-3">
-            <button onClick={() => save("draft")} disabled={saving} className="rounded-2xl border border-white/12 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.12] disabled:opacity-60">Save Draft</button>
-            <button onClick={() => save("published")} disabled={saving} className="rounded-2xl bg-[#ff7a00] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#ff9330] disabled:opacity-60">Publish</button>
-            <button onClick={remove} disabled={saving} className="rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition hover:bg-red-500/20 disabled:opacity-60">Remove</button>
+            <button onClick={() => save("draft")} disabled={saving || !!retry} className="rounded-2xl border border-white/12 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.12] disabled:opacity-60">Save Draft</button>
+            <button onClick={() => save("published")} disabled={saving || !!retry} className="rounded-2xl bg-[#ff7a00] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#ff9330] disabled:opacity-60">Publish</button>
+            <button onClick={remove} disabled={saving || !!retry} className="rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition hover:bg-red-500/20 disabled:opacity-60">Remove</button>
           </div>
         </div>
 
+        {retry && (
+          <section className="mx-auto max-w-lg space-y-4">
+            <p role="alert">Your admin session could not be verified. Your edits are still here. Keep this tab open and sign in again.</p>
+            <AdminSignInForm
+              key={retry}
+              resumeLabel={retry === "published" ? "Sign in and publish" : retry === "draft" ? "Sign in and save draft" : "Sign in again"}
+              onVerified={() => {
+                if (retry === "remove") {
+                  setRetry(null);
+                  setMessage("Signed in. Select Remove again to confirm deletion.");
+                } else {
+                  void save(retry);
+                }
+              }}
+            />
+            <button type="button" className="text-sm underline" onClick={() => setRetry(null)}>Continue editing</button>
+          </section>
+        )}
         {message ? <div className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white/75">{message}</div> : null}
 
         <section className="rounded-[34px] border border-white/10 bg-white/[0.04] p-6 shadow-[0_24px_70px_rgba(0,0,0,0.28)] backdrop-blur-2xl">
@@ -164,4 +195,9 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
       {children}
     </label>
   );
+}
+
+function needsLogin(status: number, code?: string) {
+  return (status === 401 || status === 403) &&
+    (code === "NOT_AUTHED" || code === "SUPABASE_AUTH_ERROR" || code === "SESSION_EXPIRED");
 }

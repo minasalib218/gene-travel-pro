@@ -5,34 +5,6 @@ import { useState } from "react";
 
 export default function AdminLoginClient() {
 
-  const [email, setEmail] = useState("");
-  const [password, setPassword] = useState("");
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-
-  async function onSubmit(e: React.FormEvent) {
-    e.preventDefault();
-    setLoading(true);
-    setError(null);
-
-    const res = await fetch("/api/admin/login", {
-      method: "POST",
-      headers: { "content-type": "application/json" },
-      body: JSON.stringify({ email, password }),
-    }).catch(() => null);
-    if (!res) { setLoading(false); setError("Network unavailable. Try again."); return; }
-
-    const json = await res.json().catch(() => null);
-    setLoading(false);
-
-    if (!res.ok || !json?.ok) {
-      setError(json?.error || json?.code || "LOGIN_FAILED");
-      return;
-    }
-
-    window.location.replace("/admin");
-  }
-
   return (
     <main className="relative min-h-screen overflow-hidden bg-black text-white">
       <div className="absolute inset-0 -z-10 bg-[radial-gradient(circle_at_top,rgba(255,122,0,0.18),transparent_20%),linear-gradient(180deg,#111111,#050505)]" />
@@ -66,14 +38,59 @@ export default function AdminLoginClient() {
           </div>
         </div>
 
-        <form
+        <AdminSignInForm />
+      </section>
+    </main>
+  );
+}
+
+export function AdminSignInForm({ resumeLabel, onVerified }: {
+  resumeLabel?: string;
+  onVerified?: () => void;
+}) {
+  const [email, setEmail] = useState("");
+  const [password, setPassword] = useState("");
+  const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  async function onSubmit(e: React.FormEvent) {
+    e.preventDefault();
+    if (loading) return;
+    setLoading(true);
+    setError(null);
+
+    const res = await fetch("/api/admin/login", {
+      method: "POST",
+      headers: { "content-type": "application/json" },
+      body: JSON.stringify({ email, password }),
+    }).catch(() => null);
+    if (!res) { setLoading(false); setError("Network unavailable. Try again."); return; }
+
+    const json = await res.json().catch(() => null);
+    setLoading(false);
+
+    if (!res.ok || !json?.ok) {
+      setError(json?.error || json?.code || "LOGIN_FAILED");
+      return;
+    }
+
+    if (onVerified) {
+      setPassword("");
+      onVerified();
+      return;
+    }
+    window.location.replace("/admin");
+  }
+
+  return (
+    <form
           onSubmit={onSubmit}
           className="w-full rounded-[36px] border border-white/10 bg-white/[0.06] p-8 shadow-[0_30px_100px_rgba(0,0,0,0.5)] backdrop-blur-2xl"
         >
           <div className="flex items-start justify-between gap-4">
             <div>
               <div className="text-[11px] uppercase tracking-[0.28em] text-white/45">Admin Sign In</div>
-              <h1 className="mt-3 text-3xl font-semibold">Open dashboard</h1>
+              <h1 className="mt-3 text-3xl font-semibold">{resumeLabel ? "Sign in again" : "Open dashboard"}</h1>
               <p className="mt-2 text-sm leading-7 text-white/60">
                 Use your Firebase password and existing Gene Travel admin email.
               </p>
@@ -87,6 +104,7 @@ export default function AdminLoginClient() {
             <div>
               <label className="text-xs uppercase tracking-[0.22em] text-white/55">Email</label>
               <input
+                autoComplete="username" aria-label="Admin email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="mt-2 w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 outline-none transition focus:border-white/20"
@@ -97,7 +115,7 @@ export default function AdminLoginClient() {
             <div>
               <label className="text-xs uppercase tracking-[0.22em] text-white/55">Password</label>
               <input
-                type="password"
+                type="password" autoComplete="current-password" aria-label="Admin password"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 className="mt-2 w-full rounded-2xl border border-white/10 bg-black/35 px-4 py-3 outline-none transition focus:border-white/20"
@@ -116,12 +134,10 @@ export default function AdminLoginClient() {
               className="w-full rounded-2xl px-4 py-3 font-semibold text-black transition disabled:opacity-50"
               style={{ backgroundColor: "#ff7a00" }}
             >
-              {loading ? "Logging in..." : "Open Admin Dashboard"}
+              {loading ? "Logging in..." : (resumeLabel || "Open Admin Dashboard")}
             </button>
-            <a href="/firebase-account" className="block text-center text-sm underline">Reset password or verify email</a>
+            <a href="/firebase-account" target={resumeLabel ? "_blank" : undefined} rel="noopener noreferrer" className="block text-center text-sm underline">Reset password or verify email</a>
           </div>
         </form>
-      </section>
-    </main>
   );
 }

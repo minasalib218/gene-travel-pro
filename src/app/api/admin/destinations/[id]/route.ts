@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
+import { destinationAuthError } from "@/lib/admin/destinationAuthError";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
 import { buildDestinationData, parseDestinationRecord } from "@/lib/content/destinations";
 import { revalidatePath } from "next/cache";
@@ -14,8 +15,7 @@ function revalidateDestinationPaths(slug?: string) {
 
 export async function GET(_: Request, { params }: { params: { id: string } }) {
   const admin = await requireAdmin();
-  const code = typeof (admin as any)?.code === "string" ? (admin as any).code : "FORBIDDEN";
-  if (!admin.ok) return NextResponse.json({ ok: false, code }, { status: 403 });
+  if (admin.ok === false) return destinationAuthError(admin.code);
 
   const row = await prisma.destination.findUnique({ where: { id: params.id } });
   if (!row) return NextResponse.json({ ok: false, code: "NOT_FOUND" }, { status: 404 });
@@ -24,8 +24,7 @@ export async function GET(_: Request, { params }: { params: { id: string } }) {
 
 export async function PATCH(req: Request, { params }: { params: { id: string } }) {
   const admin = await requireAdmin();
-  const code = typeof (admin as any)?.code === "string" ? (admin as any).code : "FORBIDDEN";
-  if (!admin.ok) return NextResponse.json({ ok: false, code }, { status: 403 });
+  if (admin.ok === false) return destinationAuthError(admin.code);
 
   const existing = await prisma.destination.findUnique({ where: { id: params.id } });
   if (!existing) return NextResponse.json({ ok: false, code: "NOT_FOUND" }, { status: 404 });
@@ -42,8 +41,7 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
 export async function DELETE(_: Request, { params }: { params: { id: string } }) {
   const admin = await requireAdmin();
-  const code = typeof (admin as any)?.code === "string" ? (admin as any).code : "FORBIDDEN";
-  if (!admin.ok) return NextResponse.json({ ok: false, code }, { status: 403 });
+  if (admin.ok === false) return destinationAuthError(admin.code);
 
   const existing = await prisma.destination.findUnique({ where: { id: params.id } });
   if (!existing) return NextResponse.json({ ok: false, code: "NOT_FOUND" }, { status: 404 });
