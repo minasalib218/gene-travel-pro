@@ -67,10 +67,10 @@ export default function DestinationEditorForm({
       return;
     }
     setRetry(null);
-    if (!window.confirm("Remove this destination?")) return;
+    if (!window.confirm("Permanently delete this item and its saved references from all profiles? This cannot be undone.")) return;
     setSaving(true);
     try {
-      const response = await fetch(`/api/admin/destinations/${draft.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/admin/destinations/${draft.id}`, { method: "DELETE", headers: { "X-Gene-Delete": "permanent" } });
       const data = await response.json().catch(() => ({}));
       if (needsLogin(response.status, data?.code)) {
         setRetry("remove");
@@ -98,7 +98,7 @@ export default function DestinationEditorForm({
           <div className="flex flex-wrap gap-3">
             <button onClick={() => save("draft")} disabled={saving || !!retry} className="rounded-2xl border border-white/12 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.12] disabled:opacity-60">Save Draft</button>
             <button onClick={() => save("published")} disabled={saving || !!retry} className="rounded-2xl bg-[#ff7a00] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#ff9330] disabled:opacity-60">Publish</button>
-            <button onClick={remove} disabled={saving || !!retry} className="rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition hover:bg-red-500/20 disabled:opacity-60">Remove</button>
+            <button onClick={remove} disabled={saving || !!retry} className="rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition hover:bg-red-500/20 disabled:opacity-60">{mode === "create" ? "Cancel" : "Delete permanently"}</button>
           </div>
         </div>
 
@@ -111,7 +111,7 @@ export default function DestinationEditorForm({
               onVerified={() => {
                 if (retry === "remove") {
                   setRetry(null);
-                  setMessage("Signed in. Select Remove again to confirm deletion.");
+                  setMessage("Signed in. Select Delete permanently again to confirm deletion.");
                 } else {
                   void save(retry);
                 }
@@ -142,7 +142,7 @@ export default function DestinationEditorForm({
               <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as DestinationRecord["status"] })} className="input">
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
-                <option value="removed">Removed</option>
+
               </select>
             </Field>
           </div>

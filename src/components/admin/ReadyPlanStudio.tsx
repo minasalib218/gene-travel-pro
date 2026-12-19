@@ -728,12 +728,12 @@ export default function ReadyPlanStudio({ mode, planId }: StudioProps) {
       return;
     }
 
-    if (!window.confirm("Permanently delete this ready plan?")) return;
+    if (!window.confirm("Permanently delete this item and its saved references from all profiles? This cannot be undone.")) return;
 
     setSaving(true);
     setMessage("");
     try {
-      const response = await fetch(`/api/admin/ready-plans/${plan.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/admin/ready-plans/${plan.id}`, { method: "DELETE", headers: { "X-Gene-Delete": "permanent" } });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data?.ok) {
         setMessage(data?.code || "Could not remove ready plan.");

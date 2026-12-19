@@ -31,7 +31,7 @@ async function mutatePlan(id: string, body: Record<string, unknown>) {
 }
 
 async function removePlan(id: string) {
-  const response = await fetch(`/api/admin/ready-plans/${id}`, { method: "DELETE" });
+  const response = await fetch(`/api/admin/ready-plans/${id}`, { method: "DELETE", headers: { "X-Gene-Delete": "permanent" } });
   if (!response.ok) {
     const data = await response.json().catch(() => ({}));
     throw new Error(data?.code || "DELETE_FAILED");
@@ -129,7 +129,7 @@ export default function ReadyPlansList({
   }
 
   function remove(id: string) {
-    if (!window.confirm("Permanently delete this ready plan from the site, admin, dashboard, and database?")) {
+    if (!window.confirm("Permanently delete this item and its saved references from all profiles? This cannot be undone.")) {
       return;
     }
 

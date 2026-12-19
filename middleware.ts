@@ -69,6 +69,18 @@ function safeInternalPath(value: string | null) {
 export async function middleware(req: NextRequest) {
   const res = NextResponse.next();
   const pathname = req.nextUrl.pathname;
+  if (pathname === "/api/admin" || pathname.startsWith("/api/admin/")) {
+    if (!["GET", "HEAD", "OPTIONS"].includes(req.method)) {
+      const site = req.headers.get("sec-fetch-site");
+      if (req.headers.get("origin") !== new URL(req.url).origin || (site && site !== "same-origin")) {
+        return NextResponse.json({ ok: false, code: "FORBIDDEN" }, {
+          status: 403, headers: { "Cache-Control": "no-store" },
+        });
+      }
+    }
+    res.headers.set("Cache-Control", "private, no-store");
+    return res;
+  }
   const pathWithSearch = `${pathname}${req.nextUrl.search}`;
   const entry = req.nextUrl.searchParams.get("entry");
   const isAdminRoute = pathname.startsWith("/admin");
@@ -132,6 +144,7 @@ export async function middleware(req: NextRequest) {
 
 export const config = {
   matcher: [
+    "/api/admin/:path*",
     "/((?!api|_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp|avif|ico|css|js|map|txt|xml|woff|woff2)$).*)",
   ],
 };

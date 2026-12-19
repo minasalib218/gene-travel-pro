@@ -47,10 +47,10 @@ export default function EventEditorForm({
       router.push("/admin/events");
       return;
     }
-    if (!window.confirm("Remove this event?")) return;
+    if (!window.confirm("Permanently delete this item and its saved references from all profiles? This cannot be undone.")) return;
     setSaving(true);
     try {
-      const response = await fetch(`/api/admin/events/${draft.id}`, { method: "DELETE" });
+      const response = await fetch(`/api/admin/events/${draft.id}`, { method: "DELETE", headers: { "X-Gene-Delete": "permanent" } });
       const data = await response.json().catch(() => ({}));
       if (!response.ok || !data?.ok) throw new Error(data?.code || "DELETE_FAILED");
       router.push("/admin/events");
@@ -73,7 +73,7 @@ export default function EventEditorForm({
           <div className="flex flex-wrap gap-3">
             <button onClick={() => save("draft")} disabled={saving} className="rounded-2xl border border-white/12 bg-white/[0.06] px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/[0.12] disabled:opacity-60">Save Draft</button>
             <button onClick={() => save("published")} disabled={saving} className="rounded-2xl bg-[#ff7a00] px-5 py-3 text-sm font-semibold text-black transition hover:bg-[#ff9330] disabled:opacity-60">Publish</button>
-            <button onClick={remove} disabled={saving} className="rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition hover:bg-red-500/20 disabled:opacity-60">Remove</button>
+            <button onClick={remove} disabled={saving} className="rounded-2xl border border-red-500/30 bg-red-500/10 px-5 py-3 text-sm font-semibold text-red-100 transition hover:bg-red-500/20 disabled:opacity-60">{mode === "create" ? "Cancel" : "Delete permanently"}</button>
           </div>
         </div>
         {message ? <div className="rounded-2xl border border-white/10 bg-black/25 px-4 py-3 text-sm text-white/75">{message}</div> : null}
@@ -93,7 +93,7 @@ export default function EventEditorForm({
               <select value={draft.status} onChange={(e) => setDraft({ ...draft, status: e.target.value as EventLiveRecord["status"] })} className="input">
                 <option value="draft">Draft</option>
                 <option value="published">Published</option>
-                <option value="removed">Removed</option>
+
               </select>
             </Field>
           </div>
