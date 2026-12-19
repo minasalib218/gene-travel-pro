@@ -1,5 +1,5 @@
 import { prisma } from "@/lib/prisma";
-import { tableExists } from "@/lib/prisma-safe";
+import { publishedMedia } from "@/lib/published-media";
 import ReadyPlansList from "./ReadyPlansList";
 import type { ReadyPlanRecord } from "./ReadyPlansEditor";
 import { listLegacyReadyPlans } from "@/lib/ready-plan-legacy";
@@ -7,37 +7,24 @@ import { listLegacyReadyPlans } from "@/lib/ready-plan-legacy";
 export const dynamic = "force-dynamic";
 
 export default async function AdminReadyPlansPage() {
-  let plans: ReadyPlanRecord[] = [];
+  let plans: (ReadyPlanRecord & {snapshot?: boolean})[] = [];
   let dbError: string | null = null;
 
   try {
-    const includeLinks = await tableExists("ready_plan_links");
-    plans = (await prisma.readyPlan.findMany({
-      select: {
-        id: true,
-        slug: true,
-        title: true,
-        subtitle: true,
-        destination: true,
-        daysCount: true,
-        heroImage: true,
-        coverImage: true,
-        priceFrom: true,
-        currency: true,
-        status: true,
-        daysJson: true,
-        contentJson: true,
-        updatedAt: true,
-        ...(includeLinks
-          ? {
-              links: {
-                orderBy: { sortOrder: "asc" },
-              },
-            }
-          : {}),
-      },
-      orderBy: { updatedAt: "desc" },
-    })) as ReadyPlanRecord[];
+    // The listing only needs a snapshot flag, never the editor HTML or itinerary JSON.
+    const rows = await prisma.$queryRaw<(Omit<ReadyPlanRecord,"links"|"daysJson"> & { snapshot: boolean })[]>`
+      SELECT id, slug, title, destination, "daysCount", "heroImage", "coverImage",
+        "priceFrom", currency, status, "showOnHome", "updatedAt",
+        length(trim(coalesce("contentJson"->>'publicHtml',''))) > 0 AS snapshot
+      FROM public.ready_plans ORDER BY "updatedAt" DESC
+    `;
+    const { planImage } = await publishedMedia();
+    plans = rows.map(({snapshot, ...row}) => ({
+      ...row, links: [], daysJson: [],
+      snapshot,
+      heroImage: row.heroImage || row.coverImage ? planImage(row.coverImage, row.heroImage) : null,
+      coverImage: null,
+    }));
   } catch (error: any) {
     const isSchemaMismatch =
       typeof error?.message === "string" &&
@@ -72,9 +59,7 @@ export default async function AdminReadyPlansPage() {
           <p className="mt-2 text-sm text-red-200/80">
             The editor UI is ready, but Prisma could not read from the database.
           </p>
-          <pre className="mt-4 whitespace-pre-wrap break-words rounded-2xl bg-black/30 p-4 text-xs text-red-100">
-            {dbError}
-          </pre>
+          <p>Try again shortly or check the server logs.</p>
         </div>
       ) : null}
 

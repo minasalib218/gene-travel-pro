@@ -159,21 +159,22 @@ const descriptions: Record<string,string> = {
 };
 
 
-// A quota lock affects all public buckets. Check one known object without
-// downloading the photo or asking every visitor to retry every missing file.
+// HEAD succeeds even during a quota restriction. Test a single byte of a public
+// photo and cancel the stream if the origin ignores Range.
 const storageOnline = unstable_cache(async () => {
   try {
     const response = await fetch(source + "destinations/2026/10/2f07823f-503e-4568-b0a6-a5f616d25789.webp", {
-      method: "HEAD", cache: "no-store", signal: AbortSignal.timeout(2500),
+      method: "GET", headers: { Range: "bytes=0-0" }, cache: "no-store", signal: AbortSignal.timeout(2500),
     });
+    await response.body?.cancel();
     return response.ok && response.headers.get("content-type")?.startsWith("image/") === true;
   } catch {
     return false;
   }
-}, ["public-photo-storage-v1"], { revalidate: 900 });
+}, ["public-photo-storage-range-v2"], { revalidate: 900 });
 
 export async function publishedMedia() {
-  return resolveMedia(await storageOnline());
+  return resolveMedia(process.env.GENE_DISABLE_SUPABASE_PHOTOS !== "1" && await storageOnline());
 }
 
 export function resolveMedia(online: boolean) {

@@ -1,3 +1,4 @@
+import "server-only";
 import { createClient } from "@supabase/supabase-js";
 
 let cachedSupabaseAdmin: ReturnType<typeof createClient> | null = null;

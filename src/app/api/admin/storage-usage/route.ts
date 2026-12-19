@@ -11,9 +11,9 @@ export async function GET() {
 
   try {
     const usage = await getSupabaseStorageUsage();
-    return NextResponse.json({ ok: true, usage });
-  } catch (error) {
-    console.error("[SUPABASE_STORAGE_USAGE_FAILED]", error);
+    return NextResponse.json({ ok: true, usage }, { headers: { "Cache-Control": "private, no-store" } });
+  } catch {
+    console.error("[SUPABASE_STORAGE_USAGE_FAILED]");
     return NextResponse.json({ ok: false, code: "STORAGE_USAGE_UNAVAILABLE" }, { status: 500 });
   }
 }
