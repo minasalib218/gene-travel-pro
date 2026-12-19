@@ -4,9 +4,9 @@ import localPhotos from "./local-images.json";
 // Public rendering only. Keep the CMS originals intact for future recovery.
 // Match each published upload by its immutable filename. New CMS uploads keep their own URLs.
 const planPhotos: Record<string, string> = {
-  "9492b505-4772-4164-8055-589a1f49060f.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531494/gene-travel/static/05ded9b3965c488de73c46158cd03753.jpg",
-  "84b4807a-3256-4206-b492-3f18f594de6c.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531494/gene-travel/static/05ded9b3965c488de73c46158cd03753.jpg",
-  "b7001b44-85a9-4d5d-9548-0f9fd637812a.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531494/gene-travel/static/05ded9b3965c488de73c46158cd03753.jpg",
+  "9492b505-4772-4164-8055-589a1f49060f.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797684620/gene-travel/ready-plans/japan-tokyo-home.jpg",
+  "84b4807a-3256-4206-b492-3f18f594de6c.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797684622/gene-travel/ready-plans/japan-tokyo-card.jpg",
+  "b7001b44-85a9-4d5d-9548-0f9fd637812a.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797684620/gene-travel/ready-plans/japan-tokyo-home.jpg",
   "18105519-5e4f-49c5-bdf8-9e3a3bd8beb3.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683954/gene-travel/ready-plans/plan-1-hero.jpg",
   "fb4afd02-efed-4688-9c54-bac8090ddaed.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683959/gene-travel/ready-plans/plan-1-card.jpg",
   "31c37a5c-9065-41fa-b19f-5c6829fa0ee2.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683954/gene-travel/ready-plans/plan-1-hero.jpg",
@@ -19,9 +19,9 @@ const planPhotos: Record<string, string> = {
   "840d3b38-71b7-4082-8fad-010aeea73e7d.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531343/gene-travel/static/82e04c007b9d346d236a2c856d32df22.jpg",
   "88f335da-5904-46c7-8f99-830d05b87146.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531343/gene-travel/static/82e04c007b9d346d236a2c856d32df22.jpg",
   "48b617f5-866f-4501-b083-e013bcec2be9.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531343/gene-travel/static/82e04c007b9d346d236a2c856d32df22.jpg",
-  "aaa4f302-86ba-4977-81a2-5be60552d4f5.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683934/gene-travel/ready-plans/venice-gondola.jpg",
-  "0d3326c6-0274-442a-a36a-f9441a256be1.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683934/gene-travel/ready-plans/venice-gondola.jpg",
-  "4571b98b-cf7a-4169-88ea-1c0c4eaa05d8.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683934/gene-travel/ready-plans/venice-gondola.jpg",
+  "aaa4f302-86ba-4977-81a2-5be60552d4f5.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797684625/gene-travel/ready-plans/venice-lagoon-sunset.jpg",
+  "0d3326c6-0274-442a-a36a-f9441a256be1.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797684625/gene-travel/ready-plans/venice-lagoon-sunset.jpg",
+  "4571b98b-cf7a-4169-88ea-1c0c4eaa05d8.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797684625/gene-travel/ready-plans/venice-lagoon-sunset.jpg",
   "14608ce8-67c4-484f-908c-c8e3b3ff96f5.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531376/gene-travel/static/f13cbd08dbb7736481a40e3f29d9aafc.jpg",
   "2bec6ac9-f75e-4f85-9835-da4642b78fc0.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797683970/gene-travel/ready-plans/plan-6-card.jpg",
   "811a9243-ea7d-4b32-84c1-a705a2a7b117.jpg": "https://res.cloudinary.com/trw9psan/image/upload/v1797531376/gene-travel/static/f13cbd08dbb7736481a40e3f29d9aafc.jpg",
