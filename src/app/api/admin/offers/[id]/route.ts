@@ -1,3 +1,4 @@
+import { deleteListing } from "@/lib/admin/deleteListing";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { requireAdmin } from "@/lib/admin/requireAdmin";
@@ -32,6 +33,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   try {
     const payload = buildOfferLiveData({ ...(existing as any), ...(await req.json().catch(() => ({}))) });
+    if (String(payload.status).toLowerCase() === "removed") {
+      return NextResponse.json({ ok: false, code: "USE_DELETE_BUTTON" }, { status: 400 });
+    }
     const updated = await prisma.offer.update({ where: { id: params.id }, data: payload });
     revalidateOfferPaths(updated.slug);
     return NextResponse.json({ ok: true, offer: parseOfferLiveRecord(updated as any) });
@@ -40,14 +44,6 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(_: Request, { params }: { params: { id: string } }) {
-  const admin = await requireAdmin();
-  const code = typeof (admin as any)?.code === "string" ? (admin as any).code : "FORBIDDEN";
-  if (!admin.ok) return NextResponse.json({ ok: false, code }, { status: 403 });
-
-  const existing = await prisma.offer.findUnique({ where: { id: params.id } });
-  if (!existing) return NextResponse.json({ ok: false, code: "NOT_FOUND" }, { status: 404 });
-  await prisma.offer.update({ where: { id: params.id }, data: { status: "removed" } });
-  revalidateOfferPaths(existing.slug);
-  return NextResponse.json({ ok: true });
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+  return deleteListing(req, "offers", params.id, revalidateOfferPaths);
 }

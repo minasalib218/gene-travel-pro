@@ -1,3 +1,4 @@
+import { deleteListing } from "@/lib/admin/deleteListing";
 import { suggestionLink } from "@/lib/ready-plan-booking";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
@@ -618,14 +619,6 @@ export async function PUT(req: Request, ctx: { params: { id: string } }) {
   return PATCH(req, ctx);
 }
 
-export async function DELETE(_: Request, { params }: { params: { id: string } }) {
-  const a = await requireAdmin();
-  const code = typeof (a as any)?.code === "string" ? (a as any).code : "FORBIDDEN";
-  if (!a.ok) return NextResponse.json({ ok: false, code }, { status: 403 });
-
-  const existing = await prisma.readyPlan.findUnique({ where: { id: params.id } });
-  console.warn("[READY_PLAN_DELETE]", { planId: params.id, slug: existing?.slug });
-  await prisma.readyPlan.delete({ where: { id: params.id } });
-  revalidateReadyPlanPaths(existing?.slug);
-  return NextResponse.json({ ok: true });
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+  return deleteListing(req, "ready-plans", params.id, revalidateReadyPlanPaths);
 }

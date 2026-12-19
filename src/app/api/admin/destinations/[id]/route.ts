@@ -1,3 +1,4 @@
+import { deleteListing } from "@/lib/admin/deleteListing";
 import { NextResponse } from "next/server";
 import { prisma } from "@/lib/db/client";
 import { destinationAuthError } from "@/lib/admin/destinationAuthError";
@@ -31,6 +32,9 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
 
   try {
     const payload = buildDestinationData({ ...(existing as any), ...(await req.json().catch(() => ({}))) });
+    if (String(payload.status).toLowerCase() === "removed") {
+      return NextResponse.json({ ok: false, code: "USE_DELETE_BUTTON" }, { status: 400 });
+    }
     const updated = await prisma.destination.update({ where: { id: params.id }, data: payload });
     revalidateDestinationPaths(updated.slug);
     return NextResponse.json({ ok: true, destination: parseDestinationRecord(updated as any) });
@@ -39,17 +43,6 @@ export async function PATCH(req: Request, { params }: { params: { id: string } }
   }
 }
 
-export async function DELETE(_: Request, { params }: { params: { id: string } }) {
-  const admin = await requireAdmin();
-  if (admin.ok === false) return destinationAuthError(admin.code);
-
-  const existing = await prisma.destination.findUnique({ where: { id: params.id } });
-  if (!existing) return NextResponse.json({ ok: false, code: "NOT_FOUND" }, { status: 404 });
-
-  const updated = await prisma.destination.update({
-    where: { id: params.id },
-    data: { status: "removed" },
-  });
-  revalidateDestinationPaths(updated.slug);
-  return NextResponse.json({ ok: true });
+export async function DELETE(req: Request, { params }: { params: { id: string } }) {
+  return deleteListing(req, "destinations", params.id, revalidateDestinationPaths);
 }

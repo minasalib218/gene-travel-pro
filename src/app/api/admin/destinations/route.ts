@@ -27,6 +27,9 @@ export async function POST(req: Request) {
 
   try {
     const payload = buildDestinationData(await req.json().catch(() => ({})));
+    if (String(payload.status).toLowerCase() === "removed") {
+      return NextResponse.json({ ok: false, code: "USE_DELETE_BUTTON" }, { status: 400 });
+    }
     const created = await prisma.destination.create({ data: payload });
     revalidateDestinationPaths(created.slug);
     return NextResponse.json({ ok: true, id: created.id, destination: parseDestinationRecord(created as any) });

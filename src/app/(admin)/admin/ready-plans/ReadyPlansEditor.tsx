@@ -239,7 +239,7 @@ async function submitPlan(draft: PlanDraft, status: "DRAFT" | "PUBLISHED") {
 
 async function deletePlan(id: string) {
   const response = await fetch(`/api/admin/ready-plans/${id}`, {
-    method: "DELETE",
+    method: "DELETE", headers: { "X-Gene-Delete": "permanent" },
   });
 
   if (!response.ok) {
@@ -311,7 +311,7 @@ export default function ReadyPlansEditor({ plans }: { plans: ReadyPlanRecord[] }
 
   function removeDraft(index: number) {
     const draft = drafts[index];
-    if (draft.id && !window.confirm("Permanently delete this ready plan from the site, admin, dashboard, and database?")) {
+    if (draft.id && !window.confirm("Permanently delete this item and its saved references from all profiles? This cannot be undone.")) {
       return;
     }
 

@@ -28,6 +28,9 @@ export async function POST(req: Request) {
 
   try {
     const payload = buildEventLiveData(await req.json().catch(() => ({})));
+    if (String(payload.status).toLowerCase() === "removed") {
+      return NextResponse.json({ ok: false, code: "USE_DELETE_BUTTON" }, { status: 400 });
+    }
     const created = await prisma.event.create({ data: payload });
     revalidateEventPaths(created.slug);
     return NextResponse.json({ ok: true, id: created.id, event: parseEventLiveRecord(created as any) });

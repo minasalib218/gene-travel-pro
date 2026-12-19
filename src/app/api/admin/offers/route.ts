@@ -30,6 +30,9 @@ export async function POST(req: Request) {
 
   try {
     const payload = buildOfferLiveData(await req.json().catch(() => ({})));
+    if (String(payload.status).toLowerCase() === "removed") {
+      return NextResponse.json({ ok: false, code: "USE_DELETE_BUTTON" }, { status: 400 });
+    }
     const baseSlug = payload.slug || "offer";
     let slug = baseSlug;
     let suffix = 2;
